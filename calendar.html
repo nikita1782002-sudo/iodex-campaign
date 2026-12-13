@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iodex campaign calendar agent</title>
+<meta name="claude:search" content="A planning agent for a student brand project's 12-month campaign calendar across a pain-relief brand's whole product range. It proposes which campaign, product and creative runs on which channel each month, then waits for a team member to approve, reject or ask for changes; nothing is published. Includes a year view by campaign, a month calendar, an approval queue with filters, coverage checks, an ask-the-agent box and an exportable approval log.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);--line:light-dark(#dfe5df,#2a3730);--g:#0b5d3b;--g2:light-dark(#e3f0e8,#173727);--o:#f07a1a;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.scroll{overflow-x:auto}.meta{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#083A1B;color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;gap:18px;flex-wrap:wrap"><a href="index.html" style="color:#B6FF2B">Iodex project home</a><a href="creatives.html" style="color:#fff">Creatives</a><a href="calendar.html" style="color:#fff">12-month calendar agent</a><a href="december.html" style="color:#fff">December release agent</a></div>
+
+<style>
+.hero{background:var(--g);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+.hero p{margin:6px 0 0;color:#d8ebe0;max-width:72ch}
+.hero a{color:#fff}
+.sim{background:#fff;color:var(--g);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;max-width:300px}
+.sim b{color:var(--o)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
+.stats div{font-size:14px;color:#d8ebe0}.stats b{display:block;font:800 30px/1 Archivo,sans-serif;color:#fff}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.sim{max-width:none}}
+</style>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>Iodex campaign calendar agent: December 2026 to November 2027</h1>
+    <p>One calendar for every Iodex campaign and product: No-Pause Roll-On, Rapid Action Spray, UltraGel+, Iodex Balm, ₹5 sachets and the Day + Night range. The agent proposes each release and nothing moves until a team member gives the OK. Day-by-day detail for the December launch is in the <a href="december.html">No-Pause December release agent</a>; the creatives are in the <a href="creatives.html">creatives gallery</a>.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="sim"><b>Simulation only.</b> Iodex is a real Haleon brand and the team holds no permission to run its ads, so approved items are scheduled in this tool and never published.</div>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.filters label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+.ch{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.pt{display:inline-flex;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--g2);white-space:nowrap}
+.slot{display:grid;grid-template-columns:118px minmax(0,1fr) 230px;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.when b{display:block;font:800 24px/1 Archivo,sans-serif}.when span{font-size:14px;color:var(--mute);white-space:nowrap}
+.slot h3{font-size:19px;margin:8px 0 4px}
+.slot p{margin:2px 0;font-size:15px}.slot .why{color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.act{display:flex;flex-direction:column;gap:8px}
+.st{font-size:14px;font-weight:600}
+.act .row{display:flex;gap:6px;flex-wrap:wrap}
+.ok{background:var(--g);color:#fff;border-color:var(--g)}
+.no{color:var(--red)}
+.lock{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.agentTag{font-size:12px;font-weight:600;color:var(--o)}
+@media(max-width:820px){.slot{grid-template-columns:minmax(0,1fr)}.when b{display:inline;margin-right:8px}}
+</style>
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-year" aria-selected="true">Year by campaign</button>
+    <button role="tab" id="t-month" aria-selected="false">Month calendar</button>
+    <button role="tab" id="t-queue" aria-selected="false">Approval queue</button>
+    <button role="tab" id="t-log" aria-selected="false">Approval log</button>
+    <label class="who">Signing off as
+      <select id="approver"><option value="">Choose your name</option><option>Isha Chaturvedi</option><option>Kurapati Penchala Sambhavi Sai</option><option>Mahek</option><option>Nikhil Goswami</option><option>Nikita</option><option>Samiksha Barapatre</option></select>
+    </label>
+  </div>
+
+  <style>
+  .gantt{display:grid;grid-template-columns:220px repeat(12,minmax(54px,1fr));min-width:880px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .gantt>div{border-bottom:1px solid var(--line);padding:8px 6px;font-size:13px;min-height:52px;position:relative}
+  .gh{background:var(--g2);font-weight:700;text-align:center;min-height:0!important}
+  .gk{font-weight:600}.gk small{display:block;color:var(--mute);font-weight:400}
+  .gc.fl{background:light-dark(#fdf0e4,#2b2117)}
+  .dot{display:inline-block;width:20px;height:20px;border-radius:50%;margin:2px;border:0;padding:0;min-height:0;vertical-align:middle}
+  .dot.pending{opacity:.5;outline:2px dashed currentColor;outline-offset:-2px}
+  .gfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .swatch{display:inline-block;width:14px;height:14px;border-radius:4px;background:light-dark(#fdf0e4,#2b2117);border:1px solid var(--line);vertical-align:middle}
+  </style>
+  <section id="v-year">
+    <p class="meta">Each row is a campaign; each dot is one release, coloured by channel. Shaded months are the paid flights (December, April–May, July–August, November). Faded dashed dots still need an OK. Tap a dot to open it in the queue, or a campaign name to see its creatives.</p>
+    <div class="scroll"><div class="gantt" id="gantt"></div></div>
+    <div class="gfoot" id="legend"></div>
+  </section>
+
+  <style>
+  .mbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .mbar h2{font-size:24px;min-width:170px;text-align:center}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .dow{font-size:13px;color:var(--mute);font-weight:600;padding:0 4px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:110px;padding:6px}
+  .day.out{visibility:hidden}.day.today{border:2px solid var(--o)}
+  .day .n{font:700 15px Archivo,sans-serif}
+  .ev{display:block;width:100%;text-align:left;font-size:12px;line-height:1.3;border-radius:6px;padding:3px 6px;margin-top:4px;color:#fff;min-height:0;border:0;font-weight:500}
+  .ev.pending{opacity:.55;outline:1px dashed currentColor}
+  .moment{font-size:11px;color:var(--o);font-weight:600;display:block}
+  @media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.dow,.day.out,.day.empty{display:none}.day{min-height:0}}
+  </style>
+  <section id="v-month" hidden>
+    <div class="mbar"><button id="mprev" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" aria-label="Next month">›</button><span class="meta">Orange notes are cultural and seasonal moments the plan uses.</span></div>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section id="v-queue" hidden>
+    <div class="filters" id="filters"></div>
+    <div id="queue"></div>
+  </section>
+
+  <style>
+  table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--g2)}td.t{white-space:nowrap}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+  </style>
+  <section id="v-log" hidden>
+    <p class="meta">Every decision is logged with who made it and when. Paste it into the agent approval log in section 5.14 of the report.</p>
+    <div class="tools"><button id="copyLog">Copy log as CSV</button><button id="copyPlan">Copy calendar as CSV</button><button id="dl" hidden>Download calendar and log (.csv)</button><span id="copied" class="meta" role="status"></span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>When decided</th><th>Who</th><th>Action</th><th>Release item</th><th>Note</th></tr></thead><tbody id="logBody"></tbody></table></div>
+  </section>
+</div></main>
+
+<style>
+.kbtn{all:unset;cursor:pointer;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .kbtn{color:#7fd6a4}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kbtn{color:#7fd6a4}}
+.kbtn:focus-visible{outline:3px solid var(--o)}
+.kc{color:var(--o)!important;font-weight:600!important}
+.kbtn2{min-height:0;border:1px solid var(--g);cursor:pointer}
+.cl{font-weight:600;color:inherit}
+dialog{border:0;border-radius:16px;padding:22px;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:26px}dialog h3{font-size:18px;margin:14px 0 6px}
+.clist{padding:0;list-style:none;margin:0;display:flex;flex-direction:column;gap:8px}
+.clist a{display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--g2);font-weight:600;text-decoration:none;color:inherit}
+.drow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+</style>
+<dialog id="kdlg" aria-label="Campaign details"><div id="kbody"></div><div class="drow"><button class="ok" id="kshow">Show its releases</button><button id="kclose">Close</button></div></dialog>
+
+<style>
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:22px;margin-bottom:8px}
+.panel ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+.cov{font-size:13px;margin-top:12px}.cov td,.cov th{padding:5px 6px;text-align:center}.cov td:first-child,.cov th:first-child{text-align:left}
+.yes{color:var(--g);font-weight:700}.gap{color:var(--red);font-weight:700}
+textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px}
+.ans{font-size:15px;margin-top:10px;white-space:pre-wrap}
+@media(max-width:820px){.side{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap side">
+  <div class="panel">
+    <h2>Plan checks</h2>
+    <p class="meta">The agent re-runs these whenever the plan changes.</p>
+    <ul id="checks"></ul>
+    <div class="scroll"><table class="cov" id="cov"></table></div>
+  </div>
+  <div class="panel" id="askPanel">
+    <h2>Ask the agent to re-plan</h2>
+    <p class="meta">For example: "Add a Kannada UltraGel+ post for Bengaluru in April", "Move the Night Balm TV launch a week later" or "Give the Balm something in the March–May stage". Changes come back as new proposals that still need an OK.</p>
+    <textarea id="ask" placeholder="Tell the agent what to change"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="ok" id="askBtn">Ask the agent</button><span class="meta" id="askState" role="status"></span></div>
+    <div class="ans" id="ans"></div>
+  </div>
+</div></section>
+
+<script>
+{
+const CH={"TV":"#0b5d3b","YouTube":"#c4302b","Instagram":"#b1367d","Moj and ShareChat":"#6b3fa0","Search":"#2b62c4","Quick commerce":"#c96a00","Marketplace":"#7a5a12","In-store and trade":"#3d6b5a","Events and sampling":"#0f7c8a","PR and experts":"#8a4b2a","Website and GEO":"#4a5560"};
+const PRODUCTS=["No-Pause Roll-On","Rapid Action Spray","UltraGel+","Iodex Balm","₹5 sachets","Day + Night range"];
+const CAMP={
+ K1:{n:"No-Pause launch",p:"No-Pause Roll-On",s:"Headache at work; cohort A"},
+ K2:{n:"Day + Night range",p:"Whole range",s:"Always on; which Iodex for which pain"},
+ K3:{n:"Desk Day",p:"UltraGel+",s:"Back pain at work; second flight"},
+ K4:{n:"Spritz and Go",p:"Rapid Action Spray",s:"Gym, gaming, sport; cohort A"},
+ K5:{n:"Monsoon Shift",p:"Balm and sachets",s:"Riders and gig workers; cohort B"},
+ K6:{n:"Raat ko Iodex",p:"Iodex Balm",s:"Winter night recovery"},
+ K7:{n:"₹5 at the counter",p:"Sachets and trade",s:"Shelf gap: counter, POSM, stock"},
+ K8:{n:"Entity and GEO",p:"Whole brand",s:"Wikidata, Wikipedia, re-audits"},
+ K9:{n:"#DinNaThamJaaye and Keep-Going Crew",p:"Whole range",s:"UGC and micro-creators"}};
+const GAL="creatives.html";
+const CRE={tv:"TV commercial: No-Pause Roll-On (70s)",youtube:"YouTube film: Day + Night range (54s)",reel:"Instagram reel: No-Pause (15s)",influencer:"Instagram influencer ad: Rapid Action Spray (10s)",carousel:"Instagram carousel: Keep moving (6 slides)",banner:"Marketplace banner: Rapid Action Spray"};
+const KCRE={K1:["tv","reel"],K2:["youtube","carousel"],K3:["carousel"],K4:["influencer","banner"],K5:[],K6:["youtube"],K7:[],K8:[],K9:["reel"]};
+const KNOTE={K3:"The carousel's 'Desk day' poll is the seed for this campaign; the Desk Day film is still to be made.",K5:"No creative made yet: the Monsoon Shift film and rider posts are planned for June–July 2027.",K6:"The grandmother with the balm in the range film is the seed; the Raat ko Iodex film is planned for October 2027.",K7:"Counter units, sachet strips and shelf talkers are trade material; designs still to be made.",K8:"Website, schema and Wikidata work: no ad creative.",K9:"The #DinNaThamJaaye prompt ends the No-Pause reel; entries will come from users and the Keep-Going Crew."};
+const ICRE={i02:"tv",i03:"tv",i04:"reel",i06:"banner",i08:"influencer",i11:"youtube",i12:"carousel",i26:"carousel",i31:"tv",i47:"carousel",i49:"youtube",i62:"reel"};
+const FLIGHT=[0,4,5,7,8,11];/* index from Dec 2026: Dec, Apr, May, Jul, Aug, Nov */
+const MONTHS=[[2026,11],[2027,0],[2027,1],[2027,2],[2027,3],[2027,4],[2027,5],[2027,6],[2027,7],[2027,8],[2027,9],[2027,10]];
+const MOMENTS={"2026-11-31":"New Year's Eve","2027-0-14":"Makar Sankranti and Pongal","2027-0-26":"Republic Day","2027-5-21":"International Yoga Day","2027-7-15":"Independence Day","2027-9-12":"World Arthritis Day","2027-9-16":"World Spine Day","2027-9-29":"Diwali"};
+const D=(y,m,d,h,mi)=>[y,m,d,h,mi];
+const R=(id,at,k,p,ch,cut,lang,obj,why,kpi,t)=>({id,at,k,p,ch,cut,lang,obj,why,kpi,t});
+const BASE=[
+R("i01",D(2026,11,1,10,0),"K8","Day + Night range","Website and GEO","Site rebuilt with a page for every format, Product and FAQ schema, Wikidata item","English, Hindi","Be findable before any ad runs","Phase 1 entity score 8/26, no Wikidata; AI drops Iodex when a prompt names a format (O30).","Schema validates; Wikidata live","Brand"),
+R("i02",D(2026,11,7,21,0),"K1","No-Pause Roll-On","TV","No-Pause TV commercial, 10s launch burst","Hindi; Tamil, Telugu, Kannada end lines","Launch salience at scale","Known but not chosen: first in 1 of 49 AI runs.","Reach, ad recall","Brand"),
+R("i03",D(2026,11,8,18,0),"K1","No-Pause Roll-On","YouTube","No-Pause film (70s) and 2-minute version with chapters and transcript","Hindi, English","Tell the full story","Transcripts give AI crawlers quotable text (retrieval gap).","Views, view time","Brand"),
+R("i04",D(2026,11,8,20,0),"K1","No-Pause Roll-On","Instagram","No-Pause 15s reel","Hindi","Reach young professionals","Smell and stains stop balm use at work (P39, P42).","Completion rate, shares","Brand"),
+R("i05",D(2026,11,9,11,0),"K1","No-Pause Roll-On","Quick commerce","Roll-on listing and sponsored slot on 'headache roll-on'","English","Turn the ad into a cart","Rivals buy slots above Iodex even on 'iodex' (O15, O16).","Search rank, add-to-cart","Performance"),
+R("i06",D(2026,11,10,12,0),"K4","Rapid Action Spray","Marketplace","Rapid Action Spray banner on Amazon and Flipkart","Hindi, English","Discovery for the spray","Category rank #43 on Amazon, #32 on Flipkart (O17, O22).","Banner CTR, conversion","Performance"),
+R("i07",D(2026,11,12,10,0),"K7","₹5 sachets","In-store and trade","Roll-on counter units, sachet strips and Kannada shelf talkers in the five Bengaluru panel stores","Kannada, English","Be seen at the counter","Iodex ≈10% of facings, no POSM; Zandu roll-on cards at eye level (S01, S05).","Stores with display, facings","Performance"),
+R("i08",D(2026,11,15,19,30),"K4","Rapid Action Spray","Instagram","Gaming-creator sponsored ad (10s), marked as a paid partnership","English, Hindi","Break the 'older people's brand' image","AI calls Iodex 'traditional', 'classic' (P01, P18).","Engagement rate","Brand"),
+R("i09",D(2026,11,18,20,0),"K9","Day + Night range","Moj and ShareChat","#DinNaThamJaaye launch: show how your day kept going","Hindi, Tamil, Telugu, Kannada","Start user-made content","No active community today (resonance gap).","Entries, views","Brand"),
+R("i10",D(2026,11,31,17,0),"K2","Day + Night range","Quick commerce","New Year's Eve Day + Night bundle: roll-on plus balm","English","Sell the day-and-night system","Day formats for work, balm for night (Component 2).","Bundle orders","Performance"),
+R("i11",D(2027,0,5,18,0),"K2","Day + Night range","YouTube","Range film (54s): four people, four formats","Hindi, English","Show the whole range","Gels named in 3 of 39 AI runs; the modern range is invisible.","Views by segment","Brand"),
+R("i12",D(2027,0,6,20,0),"K4","Rapid Action Spray","Instagram","'New year, same gym' carousel: spritz and go between sets","English, Hindi","Own resolution-season gym aches","Spray used by 0% of body-pain sufferers (Kantar).","Saves, reach","Brand"),
+R("i13",D(2027,0,12,9,0),"K4","Rapid Action Spray","Search","Search ads: 'muscle pain spray gym', 'stiff neck after gaming'","English, Hindi","Own need and format queries","Spray absent from AI answers on stiffness (O30).","Impression share, CTR","Performance"),
+R("i14",D(2027,0,14,11,0),"K7","₹5 sachets","In-store and trade","Sankranti and Pongal winter-aches shelf talkers with ₹5 sachets","Tamil, Telugu, Kannada, Hindi","Win the festival counter","Local-language POSM wins the counter (store audits).","Facings, sachet sell-out","Performance"),
+R("i15",D(2027,0,20,19,0),"K9","Day + Night range","Instagram","Keep-Going Crew: first posts from 20 to 30 micro-creators","Hindi, English","Replace rotating celebrities with steady peers","Celebrity campaigns left no trace in AI answers.","Reach, creator co-mentions","Brand"),
+R("i16",D(2027,0,25,21,0),"K6","Iodex Balm","Instagram","Winter mornings: warm the stiffness off with the balm at night","Hindi","Keep the balm's night role alive in winter","The balm's smell and warmth become a role, not a flaw (Format gap).","Saves, comments","Brand"),
+R("i17",D(2027,1,3,10,0),"K8","Day + Night range","Website and GEO","Claim the Knowledge Panel; first re-audit of 15 prompts on 3 AI models","English","Gate for stage 1","Baseline: Iodex named first in 1 of 49 runs.","Inclusion and first-mention rate","Brand"),
+R("i18",D(2027,1,10,11,0),"K2","Day + Night range","Quick commerce","'Iodex' keyword defence across spray, gel and roll-on","English","Stop rivals buying the brand search","Rivals appear above Iodex on 'iodex' (O15).","Share of brand search","Performance"),
+R("i19",D(2027,1,16,10,0),"K1","No-Pause Roll-On","Events and sampling","Roll-on sampling at college fests and co-working spaces","English, Hindi","Trial among cohort A","Under-30s are the next generation of users; loyal base is 50+.","Samples, QR scans","Brand"),
+R("i20",D(2027,2,2,10,0),"K8","Day + Night range","PR and experts","Digital PR for independent coverage that Wikipedia editors can cite","English","Build the sources for a Wikipedia article","Wikipedia rules bar companies from writing their own page.","Independent articles","Brand"),
+R("i21",D(2027,2,9,18,0),"K3","UltraGel+","YouTube","Physio explainer: back pain at work, gel or balm?","Hindi, English","Quotable answers for AI","AI says gels 'do not alleviate inflammation' (P04).","Views, AI citations","Brand"),
+R("i22",D(2027,2,16,10,0),"K7","₹5 sachets","In-store and trade","₹5 sachet strips and Hindi and Kannada talkers in UP and South panel outlets","Hindi, Kannada","Match Zandu's ₹2 entry point","Zandu ₹2 sachets and Moov 4g win low-price counters.","Outlets with strips","Performance"),
+R("i23",D(2027,2,22,20,0),"K9","Day + Night range","Moj and ShareChat","#NoPauseChallenge: show the moment you un-paused","Hindi","Feed a cluster of related posts","Feeds learn from what people post and share.","Entries, views","Brand"),
+R("i24",D(2027,3,5,21,0),"K3","UltraGel+","TV","Desk Day 20s: back pain at the desk, UltraGel+ before you log in","Hindi; regional end lines","Second flight: make the gel known","Back pain: Moov 33% vs Iodex Balm 15%; gel used by 1%.","Reach, ad recall","Brand"),
+R("i25",D(2027,3,6,18,0),"K3","UltraGel+","YouTube","Desk Day film and 6s bumpers","Hindi, English","Link the gel to back pain at work","Format gap: AI doesn't link Iodex to gels.","Views, branded search lift","Brand"),
+R("i26",D(2027,3,7,20,0),"K3","UltraGel+","Instagram","Desk Day carousel: tap where it hurts, get your match","English, Hindi","Engagement with young professionals","Built on the existing carousel format.","Saves, poll votes","Brand"),
+R("i27",D(2027,3,8,9,0),"K3","UltraGel+","Search","Search ads: 'back pain at work gel', 'kamar dard gel'","English, Hindi","Own the need query","Iodex absent in Hindi need searches (O10).","Impression share, CTR","Performance"),
+R("i28",D(2027,3,12,11,0),"K3","UltraGel+","Quick commerce","Desk Kit bundle: UltraGel+ and No-Pause Roll-On","English","Convert the flight","Listings must match the ad word for word.","Bundle orders","Performance"),
+R("i29",D(2027,3,20,10,0),"K3","UltraGel+","Events and sampling","Co-working space sampling in Bengaluru and Lucknow","English, Hindi, Kannada","Trial at the desk","Our launch markets: UP and the South.","Samples, repeat purchase","Brand"),
+R("i30",D(2027,4,4,19,0),"K4","Rapid Action Spray","Instagram","Summer gully-cricket reel: sprain, spritz, back to the game","Hindi","Summer sport relevance","Volini owns sport; Iodex competes on everyday play, not stars.","Shares, reach","Brand"),
+R("i31",D(2027,4,10,18,0),"K1","No-Pause Roll-On","YouTube","Summer commute headache cut-down","Hindi","Keep the roll-on in the second flight","AI drops Iodex for headache prompts (O25).","Views","Brand"),
+R("i32",D(2027,4,17,12,0),"K2","Day + Night range","Marketplace","Day + Night brand store refresh and genuine-review drive","English","Lift ratings and rank","Low ratings count on marketplaces (Phase 2).","Ratings count, rank","Performance"),
+R("i33",D(2027,4,27,10,0),"K8","Day + Night range","Website and GEO","Stage 2 re-audit: does AI name a gel, spray or roll-on?","English","Gate for stage 2","Target: a format named in 1 of 3 runs that include Iodex.","Format-mention rate","Brand"),
+R("i34",D(2027,5,8,10,0),"K7","₹5 sachets","In-store and trade","Counter display audit across panel outlets","Kannada, Hindi","Check the shelf plan is holding","Gate: Iodex POSM in half of panel outlets.","Outlets with POSM","Performance"),
+R("i35",D(2027,5,21,7,0),"K4","Rapid Action Spray","Instagram","Yoga Day live with a physiotherapist: stretch first, spray after","Hindi, English","Expert-led relevance","Experts are quotable for AI (secondary associations).","Live viewers, saves","Brand"),
+R("i36",D(2027,5,28,20,0),"K5","Iodex Balm","Moj and ShareChat","Rider stories as the monsoon starts (Keep-Going Crew)","Hindi, Tamil","Warm up the monsoon flight","Cohort B: riders lose money on a lost day.","Views, follows","Brand"),
+R("i37",D(2027,6,5,21,0),"K5","₹5 sachets","TV","Monsoon Shift 20s: a wet delivery day, a ₹5 sachet at night","Hindi; Tamil, Telugu, Kannada end lines","Monsoon flight at scale","Body pain is 85% of pain occasions; price matters to daily earners.","Reach, ad recall","Brand"),
+R("i38",D(2027,6,6,18,0),"K5","Iodex Balm","YouTube","Monsoon Shift long version with transcript","Hindi, Tamil","Story and searchable text","Retrieval gap.","Views, view time","Brand"),
+R("i39",D(2027,6,12,10,0),"K5","₹5 sachets","Events and sampling","Gig-hub and worksite sampling with delivery platforms","Hindi, Kannada","Trial among riders","Partner terms untested; proposed in 5.10.","Samples, hubs reached","Brand"),
+R("i40",D(2027,6,15,11,0),"K5","Iodex Balm","Quick commerce","Monsoon aches kit: balm and sachets","English","Convert the flight","Shelf gap online.","Orders","Performance"),
+R("i41",D(2027,6,20,10,0),"K7","₹5 sachets","In-store and trade","Monsoon stock-rotation and expiry check","English","No expired packs on shelf","Expired Iodex packs found in the Bengaluru audit.","Expired stock found","Performance"),
+R("i42",D(2027,7,3,20,0),"K2","Day + Night range","Instagram","Comment-to-explainer series: your questions answered","Hindi, English","Two-way dialogue","Every comment answered within a day (4.11).","Replies, saves","Brand"),
+R("i43",D(2027,7,15,19,0),"K9","Day + Night range","Moj and ShareChat","Independence Day: working India doesn't pause","Hindi, Tamil, Telugu, Kannada","Cultural moment","Brand purpose: the quiet dignity of working India.","Entries, shares","Brand"),
+R("i44",D(2027,7,24,18,0),"K3","UltraGel+","YouTube","Back-to-office cut-down after the monsoon","Hindi","Keep the gel visible in the third stage","Gel must stay linked to back pain at work.","Views","Brand"),
+R("i45",D(2027,7,30,10,0),"K8","Day + Night range","Website and GEO","Stage 3 re-audit of AI, search and marketplace","English","Gate for stage 3","Ratings and AI inclusion targets.","Ratings, inclusion rate","Brand"),
+R("i46",D(2027,8,7,10,0),"K6","Iodex Balm","PR and experts","Physio explainer: night recovery with the balm","Hindi, English","Set up the winter push","Five Ayurvedic actives are a point of parity with Zandu.","Views, AI citations","Brand"),
+R("i47",D(2027,8,20,19,0),"K2","Day + Night range","Instagram","Carousel refresh: which Iodex for which pain","English, Hindi","Teach the range","Format gap.","Saves","Brand"),
+R("i48",D(2027,10,1,21,0),"K6","Iodex Balm","TV","Raat ko Iodex 20s: the day's aches, the balm at night","Hindi; regional end lines","Winter push for the balm","Balm is the master brand's strongest asset (Kantar).","Reach, ad recall","Brand"),
+R("i49",D(2027,9,6,18,0),"K6","Iodex Balm","YouTube","Raat ko Iodex film and grandmother cut-down","Hindi","Keep the 45+ base while reaching the young","Two cohorts, one brand (5.15).","Views","Brand"),
+R("i50",D(2027,9,12,10,0),"K3","UltraGel+","PR and experts","World Arthritis Day knee-pain explainer","Hindi, English","Expert relevance for the gel","Knee and joint pain are where gels beat Iodex.","Coverage, views","Brand"),
+R("i51",D(2027,9,16,10,0),"K3","UltraGel+","Instagram","World Spine Day: desk posture and back pain","English","Cultural moment for Desk Day","Back pain is the largest occasion.","Reach","Brand"),
+R("i52",D(2027,9,22,11,0),"K6","Iodex Balm","Quick commerce","Diwali cleaning and travel aches bundle","English","Peak season conversion","Festive cleaning and travel bring body aches.","Orders","Performance"),
+R("i53",D(2027,9,26,20,0),"K6","Iodex Balm","Instagram","Diwali prep reel: cleaning, shopping, travel, balm at night","Hindi","Cultural moment","Signature line: सिर दर्द आए, पर दिन न थम जाए.","Shares","Brand"),
+R("i54",D(2027,10,14,21,0),"K2","Day + Night range","TV","November flight: Day + Night range film","Hindi; regional end lines","Close the year with the whole range","Final flight in the plan (5.12).","Reach","Brand"),
+R("i55",D(2027,10,10,12,0),"K6","Iodex Balm","Marketplace","Winter sale banner for the balm","Hindi, English","Winter conversion","Category rank gap online.","CTR, conversion","Performance"),
+R("i56",D(2027,10,15,10,0),"K7","₹5 sachets","In-store and trade","Winter counter refresh with balm sachets","Hindi, Kannada","Hold the shelf into winter","Shelf gap.","Facings","Performance"),
+R("i58",D(2027,0,27,10,0),"K3","UltraGel+","PR and experts","Physio explainer, episode 1: gel or balm, and when to use each","Hindi, English","Seed expert answers before the Desk Day flight","Gels named in 3 of 39 AI runs; UltraGel+ uses 2% diclofenac like Volini (IDX-EA-1).","Views, AI citations","Brand"),
+R("i59",D(2027,3,25,20,0),"K2","Iodex Balm","Moj and ShareChat","After the shift: the balm at night for shop and factory staff","Hindi, Tamil","Keep the night half of Day + Night alive in spring","The day-and-night split turns the balm's smell into a role (Format gap).","Views, comments","Brand"),
+R("i60",D(2027,7,10,10,0),"K1","No-Pause Roll-On","Events and sampling","Back-to-college roll-on sampling at campus fests","English, Hindi","Trial among new students","Cohort A is the next generation of users.","Samples, QR scans","Brand"),
+R("i61",D(2027,9,8,19,0),"K4","Rapid Action Spray","Instagram","Festive season reel: dance nights and long travel, spritz and go","Hindi, English","Keep the spray relevant in the festive season","Spray must stay linked to muscle aches, not only sport.","Shares, saves","Brand"),
+R("i62",D(2027,10,20,20,0),"K1","No-Pause Roll-On","Instagram","Year-end crunch: deadlines, exams and the headache in between","Hindi","Close the year for the roll-on","AI drops Iodex for headache prompts (O25).","Completion rate, shares","Brand"),
+R("i57",D(2027,10,22,10,0),"K8","Day + Night range","Website and GEO","Full re-audit of all five ecosystems; year-two plan","English","Measure the 12-month targets","Gate for stage 4.","All 12-month targets","Brand")
+].map(s=>({...s,plan:"y1"}));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=s=>new Date(...s.at);
+const mIdx=s=>(s.at[0]-2026)*12+s.at[1]-11;
+const fmtT=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const fmtD=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const wk=d=>d.toLocaleDateString("en-IN",{weekday:"short"});
+const mName=i=>new Date(MONTHS[i][0],MONTHS[i][1],1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+const mShort=i=>new Date(MONTHS[i][0],MONTHS[i][1],1).toLocaleDateString("en-IN",{month:"short"});
+const stamp=d=>d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const stage=i=>i<3?1:i<6?2:i<9?3:4;
+let items={};BASE.forEach(s=>items[s.id]={...s,status:"proposed"});
+let log=[],db=null,view="year",F={p:"All",k:"All",ch:"All",m:"All"},mon=0;
+const now=new Date();const ni=(now.getFullYear()-2026)*12+now.getMonth()-11;if(ni>=0&&ni<12)mon=ni;
+try{const a=localStorage.getItem("iodex-cal-approver");if(a)$("approver").value=a}catch(e){}
+$("approver").onchange=e=>{try{localStorage.setItem("iodex-cal-approver",e.target.value)}catch(_){}};
+
+function state(s){const past=dt(s)<new Date();
+ if(s.status==="approved")return[past?"Would have run (not published)":"Approved, queued (simulated)","var(--g)"];
+ if(s.status==="rejected")return["Rejected","var(--red)"];
+ if(s.status==="changes")return["Changes requested","var(--o)"];
+ if(s.status==="withdrawn")return["Withdrawn by agent","var(--mute)"];
+ return[past?"Window passed, not approved":"Awaiting your OK","var(--o)"]}
+const list=()=>Object.values(items).sort((a,b)=>dt(a)-dt(b));
+const live=()=>list().filter(s=>s.status!=="withdrawn"&&s.status!=="rejected");
+
+function render(){
+ const L=list().filter(s=>s.status!=="withdrawn"),n=k=>L.filter(s=>s.status===k).length;
+ $("stats").innerHTML=`<div><b>${L.length}</b>releases</div><div><b>${Object.keys(CAMP).length}</b>campaigns</div><div><b>${PRODUCTS.length}</b>products</div><div><b>${n("approved")}</b>approved</div><div><b>${n("proposed")+n("changes")}</b>need a decision</div><div><b>0</b>published</div>`;
+ renderYear();renderMonth();renderQueue();renderLog();renderChecks();
+}
+function renderYear(){
+ const L=live();let h=`<div class="gh" style="text-align:left">Campaign</div>`+MONTHS.map((_,i)=>`<div class="gh">${esc(mShort(i))}${i===0||i===1?` ${String(MONTHS[i][0]).slice(2)}`:""}</div>`).join("");
+ Object.entries(CAMP).forEach(([k,c])=>{h+=`<div class="gk"><button class="kbtn" data-k="${k}">${esc(c.n)}</button><small>${esc(c.p)} · ${esc(c.s)}</small><small class="kc">${KCRE[k].length?KCRE[k].length+" creative"+(KCRE[k].length>1?"s":"")+" ›":"No creative yet ›"}</small></div>`;
+  for(let i=0;i<12;i++){const ev=L.filter(s=>s.k===k&&mIdx(s)===i);h+=`<div class="gc${FLIGHT.includes(i)?" fl":""}">${ev.map(s=>`<button class="dot${s.status==="approved"?"":" pending"}" style="background:${CH[s.ch]||"#555"};color:${CH[s.ch]||"#555"}" data-go="${esc(s.id)}" title="${esc(fmtD(dt(s))+" · "+s.ch+" · "+s.cut)}" aria-label="${esc(fmtD(dt(s))+", "+s.ch+": "+s.cut)}"></button>`).join("")}</div>`}});
+ $("gantt").innerHTML=h;
+ $("legend").innerHTML=`<span class="meta"><span class="swatch"></span> paid flight</span>`+Object.entries(CH).map(([k,v])=>`<span class="ch" style="background:${v}">${esc(k)}</span>`).join("");
+}
+function renderMonth(){
+ const [y,m]=MONTHS[mon];$("mname").textContent=mName(mon);$("mprev").disabled=mon===0;$("mnext").disabled=mon===11;
+ const first=new Date(y,m,1),off=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),L=live();
+ let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+ for(let i=0;i<off;i++)h+=`<div class="day out"></div>`;
+ for(let d=1;d<=days;d++){const ev=L.filter(s=>s.at[0]===y&&s.at[1]===m&&s.at[2]===d);const mo=MOMENTS[`${y}-${m}-${d}`];const isT=now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===d;
+  h+=`<div class="day${isT?" today":""}${ev.length||mo?"":" empty"}"><div class="n">${d}${isT?" · today":""}</div>${mo?`<span class="moment">${esc(mo)}</span>`:""}${ev.map(s=>`<button class="ev${s.status==="approved"?"":" pending"}" style="background:${CH[s.ch]||"#555"}" data-go="${esc(s.id)}">${esc(fmtT(dt(s)))} ${esc(s.p)} · ${esc(s.ch)}</button>`).join("")}</div>`}
+ $("cal").innerHTML=h;
+}
+function sel(key,label,opts){return `<label>${label}<select data-fk="${key}">${["All",...opts].map(o=>`<option value="${esc(o)}"${F[key]===String(o)?" selected":""}>${esc(o==="All"?"All":key==="k"?CAMP[o].n:key==="m"?mName(+o):o)}</option>`).join("")}</select></label>`}
+function renderQueue(){
+ $("filters").innerHTML=sel("p","Product",PRODUCTS)+sel("k","Campaign",Object.keys(CAMP))+sel("ch","Channel",Object.keys(CH))+sel("m","Month",MONTHS.map((_,i)=>String(i)))+`<label>&nbsp;<button id="clearF">Clear filters</button></label>`;
+ const Q=list().filter(s=>(F.p==="All"||s.p===F.p)&&(F.k==="All"||s.k===F.k)&&(F.ch==="All"||s.ch===F.ch)&&(F.m==="All"||mIdx(s)===+F.m));
+ $("queue").innerHTML=Q.length?Q.map(s=>{const d=dt(s),[lab,col]=state(s),open=s.status==="proposed"||s.status==="changes";
+  return `<article class="slot" id="slot-${esc(s.id)}"><div class="when"><b>${esc(d.getDate()+" "+d.toLocaleDateString("en-IN",{month:"short"}))}</b><span>${esc(wk(d))} ${esc(d.getFullYear())} · ${esc(fmtT(d))}</span></div>
+  <div><div class="tags"><span class="ch" style="background:${CH[s.ch]||"#555"}">${esc(s.ch)}</span><span class="pt">${esc(s.p)}</span><button class="pt kbtn2" data-k="${esc(s.k)}">${esc((CAMP[s.k]||{n:s.k}).n)} ›</button><span class="pt">${esc(s.t)}</span>${s.src==="agent"?'<span class="agentTag">Proposed by agent</span>':""}</div>
+  <h3>${esc(s.cut)}</h3>${ICRE[s.id]?`<p><a class="cl" href="${GAL}#${ICRE[s.id]}" target="_blank" rel="noopener">▶ View the creative: ${esc(CRE[ICRE[s.id]])}</a></p>`:""}<p><b>Goal:</b> ${esc(s.obj)} · <b>Language:</b> ${esc(s.lang)}</p><p class="why">${esc(s.why)}</p><p class="meta">Measure: ${esc(s.kpi)} · Roadmap stage ${stage(mIdx(s))}${s.by?` · ${esc(s.status==="approved"?"Approved":"Decided")} by ${esc(s.by)}, ${esc(s.when)}`:""}${s.note?` · Note: ${esc(s.note)}`:""}</p></div>
+  <div class="act"><div class="st" style="color:${col}">${esc(lab)}</div>
+  ${open?`<div class="row"><button class="ok" data-a="approved" data-id="${esc(s.id)}">OK, schedule</button><button data-a="changes" data-id="${esc(s.id)}">Ask for changes</button><button class="no" data-a="rejected" data-id="${esc(s.id)}">Reject</button></div>`:`<div class="row"><button data-a="proposed" data-id="${esc(s.id)}">Reopen</button></div>`}
+  <div class="lock">Publish to ${esc(s.ch)}: locked. No brand permission from Haleon.</div></div></article>`}).join(""):`<p class="meta">No releases match these filters.</p>`;
+}
+function renderLog(){const R=[...log].sort((a,b)=>b.ts-a.ts);
+ $("logBody").innerHTML=R.length?R.map(r=>`<tr><td class="t">${esc(stamp(new Date(r.ts)))}</td><td>${esc(r.who)}</td><td>${esc(r.act)}</td><td>${esc(r.item)}</td><td>${esc(r.note)}</td></tr>`).join(""):`<tr><td colspan="5">No decisions yet. Approve or reject an item in the queue.</td></tr>`}
+function renderChecks(){
+ const L=live(),out=[];const byDay={};
+ L.forEach(s=>{const k=s.at.slice(0,3).join("-")+"|"+s.ch;(byDay[k]=byDay[k]||[]).push(s)});
+ const clash=Object.values(byDay).filter(a=>a.length>1);
+ out.push(clash.length?`⚠ ${clash.length} day(s) with two releases on the same channel: ${clash.map(a=>fmtD(dt(a[0]))+" "+a[0].ch).join("; ")}.`:"No two releases share a channel on the same day.");
+ const tvM=[...new Set(L.filter(s=>s.ch==="TV").map(mIdx))];const offTV=tvM.filter(i=>!FLIGHT.includes(i));const noTV=[0,4,7,11].filter(i=>!tvM.includes(i)&&!tvM.includes(i+1));
+ out.push(offTV.length||noTV.length?`⚠ TV should sit in the paid flights (Dec, Apr–May, Jul–Aug, Nov).${offTV.length?" Outside a flight: "+offTV.map(mShort).join(", ")+".":""}${noTV.length?" Flight without TV: "+noTV.map(mShort).join(", ")+".":""}`:"TV runs in every paid flight (Dec, Apr–May, Jul–Aug, Nov) and nowhere else.");
+ const g=L.filter(s=>s.ch==="Website and GEO").sort((a,b)=>dt(a)-dt(b))[0],fa=L.filter(s=>s.ch!=="Website and GEO").sort((a,b)=>dt(a)-dt(b))[0];
+ out.push(g&&fa&&dt(g)<=dt(fa)?"The site and schema go live before the first ad, so AI and search can find each format.":"⚠ The site and schema should go live before the first ad.");
+ const ra=[3,6,9,12].filter(e=>!L.some(s=>s.k==="K8"&&mIdx(s)<e&&mIdx(s)>=e-3&&s.ch==="Website and GEO"));
+ out.push(ra.length?`⚠ Roadmap stage(s) ${ra.map(e=>e/3).join(", ")} have no re-audit gate.`:"Every roadmap stage ends with an AI and search re-audit (the gate to move on).");
+ const perf=L.filter(s=>s.t==="Performance").length,share=L.length?Math.round(perf/L.length*100):0;
+ out.push(`${share}% of releases are performance (conversion) items and ${100-share}% brand-building. The budget split in 5.12 is 60% brand, 40% performance by spend; TV and film carry most brand spend, so a lower performance count is expected.`);
+ const pend=L.filter(s=>(s.status==="proposed"||s.status==="changes")&&dt(s)>new Date()).length;
+ out.push(pend?`${pend} upcoming release(s) still need a team member's OK.`:"Every upcoming release has a decision.");
+ out.push("Every film and post ends with: 'For everyday aches. For injuries, see a doctor.' Claims like '4 minutes' stay off until substantiated.");
+ out.push("Publishing is locked on every channel: real brand, no permission.");
+ $("checks").innerHTML=out.map(t=>`<li>${esc(t)}</li>`).join("");
+ const cov=PRODUCTS.map(p=>[p,[1,2,3,4].map(st=>L.filter(s=>s.p===p&&stage(mIdx(s))===st).length)]);
+ $("cov").innerHTML=`<thead><tr><th>Product: releases per roadmap stage</th><th>Dec–Feb</th><th>Mar–May</th><th>Jun–Aug</th><th>Sep–Nov</th></tr></thead><tbody>`+cov.map(([p,c])=>`<tr><td>${esc(p)}</td>${c.map(x=>`<td class="${x?"yes":"gap"}">${x||"gap"}</td>`).join("")}</tr>`).join("")+`</tbody>`;
+}
+async function save(s){if(!db)return;try{await db.doc("items/"+s.id).set(s)}catch(e){}}
+async function addLog(r){log.push(r);renderLog();if(!db)return;try{await db.doc("log/"+r.ts+"-"+Math.random().toString(36).slice(2,6)).set(r)}catch(e){}}
+
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.fk;if(k){F[k]=e.target.value;renderQueue()}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){openK(b.dataset.k);return}
+ if(b.id==="kclose"){$("kdlg").close();return}
+ if(b.id==="kshow"){const k=$("kdlg").dataset.k;$("kdlg").close();F={p:"All",k,ch:"All",m:"All"};show("queue");renderQueue();window.scrollTo({top:$("v-queue").offsetTop-20});return}
+ if(b.id==="clearF"){F={p:"All",k:"All",ch:"All",m:"All"};renderQueue();return}
+ if(b.dataset.go){F={p:"All",k:"All",ch:"All",m:"All"};show("queue");renderQueue();const el=$("slot-"+b.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(b.dataset.a){
+  const who=$("approver").value;if(!who){$("approver").focus();$("approver").style.outline="3px solid var(--o)";return}
+  const s=items[b.dataset.id];let note="";
+  if((b.dataset.a==="changes"||b.dataset.a==="rejected")){const art=b.closest(".act");const inp=art.querySelector("input");if(!inp){art.insertAdjacentHTML("beforeend",`<input aria-label="Reason" placeholder="What should change?" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px"><button data-a="${esc(b.dataset.a)}" data-id="${esc(s.id)}">Save with note</button>`);art.querySelector("input").focus();return}note=inp.value.trim()}
+  const act={approved:"Approved and scheduled (simulated)",changes:"Asked for changes",rejected:"Rejected",proposed:"Reopened"}[b.dataset.a];
+  Object.assign(s,{status:b.dataset.a,by:who,when:stamp(new Date()),note});
+  render();save(s);addLog({ts:Date.now(),who,act,item:`${fmtD(dt(s))} ${fmtT(dt(s))} · ${s.p} · ${s.ch} · ${s.cut}`,note});
+ }
+});
+function openK(k){const c=CAMP[k],L=live().filter(s=>s.k===k),d=$("kdlg");d.dataset.k=k;
+ const ms=[...new Set(L.map(mIdx))].sort((a,b)=>a-b);
+ $("kbody").innerHTML=`<h2>${esc(c.n)}</h2><p class="meta">${esc(c.p)} · ${esc(c.s)}</p><p>${L.length} release${L.length===1?"":"s"} in ${esc(ms.map(mShort).join(", "))}; ${L.filter(s=>s.status==="approved").length} approved.</p>
+ <h3>Creatives</h3>${KCRE[k].length?`<ul class="clist">${KCRE[k].map(a=>`<li><a href="${GAL}#${a}" target="_blank" rel="noopener">▶ ${esc(CRE[a])}</a></li>`).join("")}</ul>`:""}${KNOTE[k]?`<p class="meta">${esc(KNOTE[k])}</p>`:""}
+ <p class="meta">Links open the creatives page.</p>`;
+ d.showModal();}
+function show(v){view=v;["year","month","queue","log"].forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v)})}
+["year","month","queue","log"].forEach(k=>$("t-"+k).onclick=()=>show(k));
+$("mprev").onclick=()=>{if(mon>0){mon--;renderMonth()}};$("mnext").onclick=()=>{if(mon<11){mon++;renderMonth()}};
+
+const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+const logCSV=()=>["When,Who,Action,Item,Note",...[...log].sort((a,b)=>a.ts-b.ts).map(r=>[stamp(new Date(r.ts)),r.who,r.act,r.item,r.note].map(csvCell).join(","))].join("\n");
+const planCSV=()=>["Date,Time,Roadmap stage,Campaign,Product,Channel,Creative or action,Language,Goal,Why (audit link),Measure,Type,Status,Decided by,Decided at,Note",...list().map(s=>{const d=dt(s);return[fmtD(d),fmtT(d),stage(mIdx(s)),(CAMP[s.k]||{n:s.k}).n,s.p,s.ch,s.cut,s.lang,s.obj,s.why,s.kpi,s.t,state(s)[0],s.by,s.when,s.note].map(csvCell).join(",")})].join("\n");
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);$("copied").textContent=msg}catch(e){$("copied").textContent="Copy was blocked by the browser."}}
+$("copyLog").onclick=()=>copy(logCSV(),"Log copied.");$("copyPlan").onclick=()=>copy(planCSV(),"Calendar copied.");
+
+render();
+
+(async()=>{try{const dl=await claude.use("downloads");
+ if(dl){$("dl").hidden=false;$("dl").onclick=async()=>{try{await dl.save({filename:"Iodex_12_month_campaign_calendar.csv",data:planCSV()+"\n\nApproval log\n"+logCSV()})}catch(e){$("copied").textContent="Download was not saved."}}}}catch(e){}})();
+(async()=>{try{db=await claude.use("db");if(!db)return;
+  db.collection("items").onSnapshot(q=>{q.docs.forEach(d=>{const v=d.data();if(v&&v.id&&v.plan==="y1")items[v.id]={...v}});render()});
+  db.collection("log").onSnapshot(q=>{log=q.docs.map(d=>({...d.data()}));renderLog()});
+ }catch(e){}})();
+(async()=>{let sample=null;try{sample=await claude.use("sample")}catch(e){}
+ if(!sample){$("askPanel").innerHTML='<h2>Ask the agent to re-plan</h2><p class="meta">Re-planning runs inside the team\'s Claude workspace, so it is switched off on this public copy. The calendar, checks and creative links all work; approvals you click here stay in your browser only.</p>';return}
+ $("askBtn").onclick=async()=>{
+  const q=$("ask").value.trim();if(!q)return;$("askBtn").disabled=true;$("askState").textContent="The agent is working on it…";$("ans").textContent="";
+  const plan=list().filter(s=>s.status!=="withdrawn").map(s=>({id:s.id,date:`${s.at[0]}-${s.at[1]+1}-${s.at[2]}`,hour:s.at[3],minute:s.at[4],campaign:s.k,product:s.p,channel:s.ch,cut:s.cut,lang:s.lang,goal:s.obj,why:s.why,kpi:s.kpi,type:s.t,status:s.status}));
+  const prompt=`You are the campaign-calendar agent for a student brand-management project on Iodex (Haleon India). The 12-month plan runs 1 December 2026 to 30 November 2027 in four roadmap stages (Dec–Feb fix and launch, Mar–May build, Jun–Aug scale, Sep–Nov own). Paid flights: December, April–May, July–August, November. Signature line: "सिर दर्द आए, पर दिन न थम जाए". Audiences: primary working India 25–45 (riders, shop and factory staff, homemakers); secondary young urban India 18–30. Brand archetype Everyman with Caregiver; no celebrities. Ads are never published; you only plan.
+Allowed products exactly: ${PRODUCTS.join(", ")}.
+Allowed campaigns (key: name): ${Object.entries(CAMP).map(([k,c])=>k+": "+c.n).join("; ")}.
+Allowed channels exactly: ${Object.keys(CH).join(", ")}. Type is "Brand" or "Performance".
+Current plan (JSON): ${JSON.stringify(plan)}
+Team request: ${q}
+Return only JSON: {"summary":"two or three plain sentences on what you changed and why","changes":[{"op":"add"|"update"|"remove","id":"existing id for update/remove","date":"YYYY-MM-DD","hour":n,"minute":n,"campaign":"K1..K9","product":"...","channel":"...","cut":"...","lang":"...","goal":"...","why":"...","kpi":"...","type":"Brand"|"Performance"}]}. For update give only the fields that change. Make the smallest set of changes that does what was asked.`;
+  const pd=v=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(v||""));if(!m)return null;const y=+m[1],mo=+m[2]-1,d=+m[3];const t=new Date(y,mo,d);if(t.getMonth()!==mo||t<new Date(2026,11,1)||t>new Date(2027,10,30))return null;return[y,mo,d]};
+  try{
+   const r=await sample.json(prompt,{modelTier:"default"});const who=$("approver").value||"Team";let k=0;
+   (r.changes||[]).forEach(c=>{
+    const okCh=c.channel&&CH[c.channel],okP=PRODUCTS.includes(c.product),okK=CAMP[c.campaign],okT=c.type==="Brand"||c.type==="Performance";
+    if(c.op==="remove"&&items[c.id]){items[c.id].status="withdrawn";save(items[c.id]);k++;return}
+    if(c.op==="update"&&items[c.id]){const s=items[c.id];const at=[...s.at];const p=pd(c.date);if(p){at[0]=p[0];at[1]=p[1];at[2]=p[2]}if(c.hour>=0&&c.hour<24)at[3]=+c.hour;if(c.minute>=0&&c.minute<60)at[4]=+c.minute;
+     Object.assign(s,{at,ch:okCh?c.channel:s.ch,p:okP?c.product:s.p,k:okK?c.campaign:s.k,t:okT?c.type:s.t,cut:c.cut?String(c.cut):s.cut,lang:c.lang?String(c.lang):s.lang,obj:c.goal?String(c.goal):s.obj,why:c.why?String(c.why):s.why,kpi:c.kpi?String(c.kpi):s.kpi,status:"proposed",src:"agent",by:"",when:"",note:""});save(s);k++;return}
+    const p=pd(c.date);
+    if(c.op==="add"&&okCh&&okP&&okK&&p){const id="a"+Date.now().toString(36)+k;items[id]={id,plan:"y1",at:[...p,+c.hour||10,+c.minute||0],k:c.campaign,p:c.product,ch:c.channel,t:okT?c.type:"Brand",cut:String(c.cut||"New item"),lang:String(c.lang||""),obj:String(c.goal||""),why:String(c.why||""),kpi:String(c.kpi||""),status:"proposed",src:"agent"};save(items[id]);k++}
+   });
+   $("ans").textContent=String(r.summary||"");$("askState").textContent=k?`${k} change(s) added to the queue for approval.`:"No changes made.";
+   addLog({ts:Date.now(),who,act:"Asked the agent to re-plan",item:q,note:String(r.summary||"").slice(0,300)});render();
+  }catch(e){$("askState").textContent=e&&e.code==="rate_limited"?"The agent is busy; try again in a minute.":"The agent could not answer this time."}
+  $("askBtn").disabled=false;
+ };
+})();
+}
+</script>
+</body>
+</html>

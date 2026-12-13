@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No-Pause Release Agent</title>
+<meta name="claude:search" content="A release-planning agent for a student brand project's December ad campaign. It proposes which ad cut runs on which channel on which day, then waits for a team member to approve, reject or ask for changes. Approved items are only scheduled in a simulation; nothing is published. Includes an approval queue, a month calendar, a plan-check panel, an ask-the-agent box and an exportable approval log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm control room; the brand team signs off each release.
+   IDEA: a broadcast rundown sheet with a sign-off column, under a pause/play motif.
+   PICTURE: the approval queue itself, with the pause icon that flips to play on approval.
+   COLOUR and TYPE: Iodex green field, white, warm orange accent; Archivo + Inter.
+   LAYOUT: compact header band, the queue first, calendar and log on tabs. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);--line:light-dark(#dfe5df,#2a3730);--g:#0b5d3b;--g2:light-dark(#e3f0e8,#173727);--o:#f07a1a;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#083A1B;color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;padding:10px max(4vw,16px);display:flex;gap:18px;flex-wrap:wrap"><a href="index.html" style="color:#B6FF2B">Iodex project home</a><a href="creatives.html" style="color:#fff">Creatives</a><a href="calendar.html" style="color:#fff">12-month calendar agent</a><a href="december.html" style="color:#fff">December release agent</a></div>
+
+<style>
+.hero{background:var(--g);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+.hero p{margin:6px 0 0;color:#d8ebe0;max-width:70ch}
+.sim{background:#fff;color:var(--g);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;max-width:290px}
+.sim b{color:var(--o)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.stats div{font-size:14px;color:#d8ebe0}.stats b{display:block;font:800 30px/1 Archivo,sans-serif;color:#fff}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg.mark{display:none}.sim{max-width:none}}
+</style>
+<header class="band hero"><div class="wrap">
+  <svg class="mark" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#fff"/><g id="pp"><rect x="29" y="25" width="9" height="34" rx="3" fill="#0b5d3b"/><rect x="46" y="25" width="9" height="34" rx="3" fill="#0b5d3b"/></g></svg>
+  <div>
+    <h1>Iodex No-Pause Roll-On: December release agent</h1>
+    <p>The agent plans the December launch of the No-Pause Roll-On (TV 10s, YouTube long version, Instagram 15s) and the range creatives (range film, gamer reel, carousel, marketplace banner). Nothing moves until a team member gives the OK.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="sim"><b>Simulation only.</b> Iodex is a real Haleon brand and the team holds no permission to run its ads, so approved items are scheduled in this tool and never published.</div>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button[aria-selected=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.who select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{min-height:36px;font-size:14px;font-weight:500;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--g2);border-color:var(--g)}
+.slot{display:grid;grid-template-columns:112px minmax(0,1fr) 230px;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.when b{display:block;font:800 26px/1 Archivo,sans-serif}.when span{font-size:14px;color:var(--mute);white-space:nowrap}
+.ch{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.slot h3{font-size:19px;margin:6px 0 4px}
+.slot p{margin:2px 0;font-size:15px}.slot .why{color:var(--mute)}
+.meta{font-size:14px;color:var(--mute)}
+.act{display:flex;flex-direction:column;gap:8px}
+.st{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.st svg{flex:none}
+.act .row{display:flex;gap:6px;flex-wrap:wrap}
+.ok{background:var(--g);color:#fff;border-color:var(--g)}
+.no{color:var(--red)}
+.lock{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:6px 10px}
+.agentTag{font-size:12px;font-weight:600;color:var(--o);margin-left:6px}
+@media(max-width:820px){.slot{grid-template-columns:minmax(0,1fr)}.when b{display:inline;margin-right:8px}}
+</style>
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-queue" aria-selected="true">Approval queue</button>
+    <button role="tab" id="t-cal" aria-selected="false">December calendar</button>
+    <button role="tab" id="t-log" aria-selected="false">Approval log</button>
+    <label class="who">Signing off as
+      <select id="approver"><option value="">Choose your name</option><option>Isha Chaturvedi</option><option>Kurapati Penchala Sambhavi Sai</option><option>Mahek</option><option>Nikhil Goswami</option><option>Nikita</option><option>Samiksha Barapatre</option></select>
+    </label>
+  </div>
+
+  <section id="v-queue">
+    <div class="filters" id="filters"></div>
+    <div id="queue"></div>
+  </section>
+
+  <style>
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .dow{font-size:13px;color:var(--mute);font-weight:600;padding:0 4px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:118px;padding:6px}
+  .day.out{visibility:hidden}.day.today{border:2px solid var(--o)}
+  .day .n{font:700 15px Archivo,sans-serif}
+  .ev{display:block;width:100%;text-align:left;font-size:12px;line-height:1.3;border-radius:6px;padding:3px 6px;margin-top:4px;color:#fff;min-height:0;border:0;font-weight:500}
+  .ev.pending{opacity:.55;outline:1px dashed currentColor}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  @media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.dow,.day.out,.day.empty{display:none}.day{min-height:0}}
+  </style>
+  <section id="v-cal" hidden>
+    <p class="meta">Solid chips are approved; faded, dashed chips still need an OK. Tap a chip to jump to it in the queue.</p>
+    <div class="cal" id="cal"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <style>
+  table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--g2)}td.t{white-space:nowrap}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+  </style>
+  <section id="v-log" hidden>
+    <p class="meta">Every decision is logged with who made it and when. Paste this into the agent approval log in section C of the report.</p>
+    <div class="tools"><button id="copyLog">Copy log as CSV</button><button id="copyPlan">Copy schedule as CSV</button><button id="dl" hidden>Download schedule and log (.csv)</button><span id="copied" class="meta" role="status"></span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>When decided</th><th>Who</th><th>Action</th><th>Release item</th><th>Note</th></tr></thead><tbody id="logBody"></tbody></table></div>
+  </section>
+</div></main>
+
+<style>
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:22px;margin-bottom:8px}
+.panel ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px}
+.ans{font-size:15px;margin-top:10px;white-space:pre-wrap}
+@media(max-width:820px){.side{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap side">
+  <div class="panel">
+    <h2>Plan checks</h2>
+    <p class="meta">The agent re-runs these whenever the plan changes.</p>
+    <ul id="checks"></ul>
+  </div>
+  <div class="panel" id="askPanel">
+    <h2>Ask the agent to re-plan</h2>
+    <p class="meta">For example: "Add a Kannada Instagram post for Bengaluru in week 3" or "Move the TV bursts to 9:30 pm". Changes come back as new proposals that still need an OK.</p>
+    <textarea id="ask" placeholder="Tell the agent what to change"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="ok" id="askBtn">Ask the agent</button><span class="meta" id="askState" role="status"></span></div>
+    <div class="ans" id="ans"></div>
+  </div>
+</div></section>
+
+<script>
+{
+const CH={
+ "TV":{c:"#0b5d3b"},"YouTube":{c:"#c4302b"},"Instagram":{c:"#b1367d"},"Moj and ShareChat":{c:"#6b3fa0"},
+ "Search":{c:"#2b62c4"},"Quick commerce":{c:"#c96a00"},"Marketplace":{c:"#7a5a12"},"In-store (Bengaluru)":{c:"#3d6b5a"},"Website and GEO":{c:"#4a5560"}};
+const T=(d,h,m)=>[2026,11,d,h,m];
+const BASE=[
+ {id:"d01",at:T(1,10,0),ch:"Website and GEO",cut:"No-Pause Roll-On product page, film transcripts, VideoObject and Product schema; Wikidata item draft",lang:"English, Hindi",obj:"Be findable before any ad runs",why:"Phase 1: entity score 8/26, no Wikidata; AI drops Iodex when a prompt names a format (O30).",kpi:"Page indexed; schema validates"},
+ {id:"d02",at:T(3,19,0),ch:"Instagram",cut:"Carousel (6 slides): 'Your day doesn't stop', with tap-your-pain poll",lang:"English",obj:"Start the dialogue with young urban India",why:"AI calls Iodex 'traditional', 'classic' (P01, P18); no brand community.",kpi:"Saves, poll votes, comments"},
+ {id:"d03",at:T(5,18,0),ch:"YouTube",cut:"Range film (54s): four people, four formats, one familiar name",lang:"English, Hindi",obj:"Show the whole range before the launch",why:"Gels named in 3 of 39 AI runs; the modern range is invisible.",kpi:"Views, view-through rate"},
+ {id:"d04",at:T(7,21,0),ch:"TV",cut:"No-Pause Roll-On TV 10s: headache at the desk, one roll, the day goes on",lang:"Hindi, with Tamil, Telugu and Kannada end lines",obj:"Launch salience at scale",why:"CBBE salience: known, but not chosen (first in 1 of 49 AI runs).",kpi:"Reach, ad recall"},
+ {id:"d05",at:T(8,18,0),ch:"YouTube",cut:"Long version (2 min): range film plus the No-Pause Roll-On story, with chapters and transcript",lang:"Hindi, English",obj:"Tell the full story and teach which Iodex for which pain",why:"Transcripts and chapters give AI crawlers quotable text (retrieval gap).",kpi:"Views, average view time"},
+ {id:"d06",at:T(8,20,0),ch:"Instagram",cut:"No-Pause Roll-On 15s vertical cut (Reels)",lang:"Hindi",obj:"Reach young professionals where they scroll",why:"Smell and stains stop balm use at work (P39, P42); the roll-on is mess-free.",kpi:"Completion rate, shares"},
+ {id:"d07",at:T(9,9,0),ch:"Search",cut:"Search ads: 'headache at work', 'sir dard', 'roll-on for headache', 'Iodex'",lang:"English, Hindi",obj:"Own the need and format queries",why:"Iodex absent for 'best balm for headache' (O25) and in Hindi search (O10).",kpi:"Impression share, CTR"},
+ {id:"d08",at:T(9,11,0),ch:"Quick commerce",cut:"No-Pause Roll-On listing plus sponsored slot on 'headache roll-on'; listing name matches the ad",lang:"English",obj:"Turn the ad into a cart",why:"Rivals buy the slots above Iodex, even on an 'iodex' search (O15, O16).",kpi:"Search rank, add-to-cart"},
+ {id:"d09",at:T(10,12,0),ch:"Marketplace",cut:"Rapid Action Spray banner on Amazon and Flipkart (non-celebrity version)",lang:"Hindi, English",obj:"Discovery and conversion for the spray",why:"Category rank #43 on Amazon and #32 on Flipkart (O17, O22).",kpi:"Banner CTR, conversion"},
+ {id:"d10",at:T(11,19,0),ch:"Moj and ShareChat",cut:"No-Pause 15s cut with Hindi on-screen text",lang:"Hindi",obj:"Reach Tier 2 and 3 working India",why:"Store audits: local-language packs and POSM win the counter.",kpi:"Views, follows"},
+ {id:"d11",at:T(12,10,0),ch:"In-store (Bengaluru)",cut:"Roll-on counter unit and Kannada shelf talker at MK Supermarket, Mantri Residency, Eazy Shopping Mart, Apollo and Benison",lang:"Kannada, English",obj:"Be seen at the counter",why:"Iodex ≈10% of facings and no POSM; Zandu roll-on cards hang at eye level (S01, S05).",kpi:"Stores with display; facings"},
+ {id:"d12",at:T(14,21,0),ch:"TV",cut:"TV 10s second burst: news and regional entertainment",lang:"Hindi, Tamil, Telugu",obj:"Frequency",why:"Second burst lifts recall after launch week.",kpi:"Frequency, ad recall"},
+ {id:"d13",at:T(15,19,30),ch:"Instagram",cut:"Gamer reel (10s): neck stiffness after a long session, Rapid Action Spray",lang:"English, Hindi",obj:"Break the 'older people's brand' image",why:"Imagery gap: 'traditional', 'classic'; loyal base is 50+.",kpi:"Engagement rate, shares"},
+ {id:"d14",at:T(17,18,0),ch:"YouTube",cut:"6s bumper, retargeting viewers of the long version",lang:"Hindi",obj:"Remind and convert",why:"Keeps the product name on screen after the story.",kpi:"Lift in branded search"},
+ {id:"d15",at:T(18,20,0),ch:"Moj and ShareChat",cut:"#DinNaThamJaaye: show how your day kept going",lang:"Hindi, Tamil, Telugu, Kannada",obj:"User-made content",why:"Resonance is weak: no active community today.",kpi:"Entries, views"},
+ {id:"d16",at:T(20,11,0),ch:"Quick commerce",cut:"Weekend bundle: No-Pause Roll-On plus Iodex Balm",lang:"English",obj:"Sell the day-and-night system",why:"Day formats for work, balm for night (Component 2).",kpi:"Bundle orders"},
+ {id:"d17",at:T(22,21,0),ch:"YouTube",cut:"Four 15s character cut-downs from the range film (knee, gym, neck, headache)",lang:"Hindi, English",obj:"Match each format to its pain",why:"Format gap: AI and shoppers don't link Iodex to gels, sprays or roll-ons.",kpi:"Views by segment"},
+ {id:"d18",at:T(23,19,0),ch:"Instagram",cut:"Keep-Going Crew creator posts: winter stiffness at the desk and the gym",lang:"Hindi, English",obj:"Seasonal relevance through peers",why:"Audience trusts peers over stars; rotating celebrities left no trace in AI.",kpi:"Reach, saves"},
+ {id:"d19",at:T(26,10,0),ch:"Website and GEO",cut:"FAQ page; re-run the 15 standard AI prompts on 3 models",lang:"English",obj:"Measure AI share after launch",why:"Baseline: Iodex named first in 1 of 49 runs.",kpi:"Inclusion and first-mention rate"},
+ {id:"d20",at:T(29,20,0),ch:"TV",cut:"TV 10s year-end burst",lang:"Hindi, Tamil, Telugu",obj:"Close the month strong",why:"Holds salience into the January budget cycle.",kpi:"Reach"},
+ {id:"d21",at:T(30,18,0),ch:"Instagram",cut:"No-Pause 15s cut boosted before New Year's Eve: 'din na tham jaaye'",lang:"Hindi",obj:"Cultural moment",why:"The busiest work night of the year: the 'the day doesn't stop' tension at its peak.",kpi:"Shares, comments"},
+ {id:"d22",at:T(31,17,0),ch:"Quick commerce",cut:"New Year's Eve in-app banner on Blinkit and Zepto",lang:"English",obj:"Capture the peak",why:"Instagram cut ends on 'Search Iodex No-Pause on Blinkit and Zepto'.",kpi:"Orders"}
+].map(s=>({...s,plan:"v2"}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=s=>new Date(...s.at);
+const fmtT=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const fmtD=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const stamp=d=>d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+let slots={};BASE.forEach(s=>slots[s.id]={...s,status:"proposed"});
+let log=[];let db=null;let view="queue";let filter="All";
+try{const a=localStorage.getItem("np-approver");if(a)$("approver").value=a}catch(e){}
+$("approver").onchange=e=>{try{localStorage.setItem("np-approver",e.target.value)}catch(_){}};
+
+function state(s){
+ const past=dt(s)<new Date();
+ if(s.status==="approved")return past?["Would have run (not published)","play","var(--g)"]:["Approved, queued (simulated)","play","var(--g)"];
+ if(s.status==="rejected")return["Rejected","x","var(--red)"];
+ if(s.status==="changes")return["Changes requested","pause","var(--o)"];
+ if(s.status==="withdrawn")return["Withdrawn by agent","x","var(--mute)"];
+ return past?["Window passed, not approved","pause","var(--mute)"]:["Awaiting your OK","pause","var(--o)"];
+}
+const icon=(k,c)=>k==="play"?`<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="${c}"/></svg>`:k==="x"?`<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14" stroke="${c}" stroke-width="2.4"/></svg>`:`<svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="${c}"/><rect x="11" y="2" width="4" height="14" rx="1" fill="${c}"/></svg>`;
+const list=()=>Object.values(slots).sort((a,b)=>dt(a)-dt(b));
+
+function render(){
+ const L=list(),live=L.filter(s=>s.status!=="withdrawn");
+ const n=k=>live.filter(s=>s.status===k).length;
+ $("stats").innerHTML=`<div><b>${live.length}</b>release items</div><div><b>${n("approved")}</b>approved</div><div><b>${n("proposed")+n("changes")}</b>need a decision</div><div><b>0</b>published</div>`;
+ const chans=["All",...Object.keys(CH)];
+ $("filters").innerHTML=chans.map(c=>`<button class="chip" aria-pressed="${c===filter}" data-f="${esc(c)}">${esc(c)}</button>`).join("");
+ const Q=L.filter(s=>filter==="All"||s.ch===filter);
+ $("queue").innerHTML=Q.length?Q.map(s=>{const d=dt(s),[lab,ic,col]=state(s);const open=s.status==="proposed"||s.status==="changes";
+  return `<article class="slot" id="slot-${esc(s.id)}"><div class="when"><b>${d.getDate()} Dec</b><span>${esc(fmtD(d).split(",")[0])} · ${esc(fmtT(d))}</span></div>
+  <div><span class="ch" style="background:${(CH[s.ch]||{c:"#555"}).c}">${esc(s.ch)}</span>${s.src==="agent"?'<span class="agentTag">Proposed by agent</span>':""}
+  <h3>${esc(s.cut)}</h3><p><b>Goal:</b> ${esc(s.obj)} · <b>Language:</b> ${esc(s.lang)}</p><p class="why">${esc(s.why)}</p><p class="meta">Measure: ${esc(s.kpi)}${s.by?` · ${esc(s.status==="approved"?"Approved":"Decided")} by ${esc(s.by)}, ${esc(s.when)}`:""}${s.note?` · Note: ${esc(s.note)}`:""}</p></div>
+  <div class="act"><div class="st" style="color:${col}">${icon(ic,col)}${esc(lab)}</div>
+  ${open?`<div class="row"><button class="ok" data-a="approved" data-id="${esc(s.id)}">OK, schedule</button><button data-a="changes" data-id="${esc(s.id)}">Ask for changes</button><button class="no" data-a="rejected" data-id="${esc(s.id)}">Reject</button></div>`:`<div class="row"><button data-a="proposed" data-id="${esc(s.id)}">Reopen</button></div>`}
+  <div class="lock">Publish to ${esc(s.ch)}: locked. No brand permission from Haleon.</div></div></article>`}).join(""):`<p class="meta">No release items on this channel.</p>`;
+ renderCal(L);renderLog();renderChecks(live);
+}
+function renderCal(L){
+ const first=new Date(2026,11,1),off=(first.getDay()+6)%7,today=new Date();let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+ for(let i=0;i<off;i++)h+=`<div class="day out"></div>`;
+ for(let d=1;d<=31;d++){const ev=L.filter(s=>s.at[2]===d&&s.status!=="withdrawn"&&s.status!=="rejected");const isT=today.getFullYear()===2026&&today.getMonth()===11&&today.getDate()===d;
+  h+=`<div class="day${isT?" today":""}${ev.length?"":" empty"}"><div class="n">${d}${isT?" · today":""}</div>${ev.map(s=>`<button class="ev${s.status==="approved"?"":" pending"}" style="background:${(CH[s.ch]||{c:"#555"}).c}" data-go="${esc(s.id)}">${esc(fmtT(dt(s)))} ${esc(s.ch)}</button>`).join("")}</div>`}
+ $("cal").innerHTML=h;
+ $("legend").innerHTML=Object.entries(CH).map(([k,v])=>`<span class="ch" style="background:${v.c}">${esc(k)}</span>`).join("");
+}
+function renderLog(){
+ const R=[...log].sort((a,b)=>b.ts-a.ts);
+ $("logBody").innerHTML=R.length?R.map(r=>`<tr><td class="t">${esc(stamp(new Date(r.ts)))}</td><td>${esc(r.who)}</td><td>${esc(r.act)}</td><td>${esc(r.item)}</td><td>${esc(r.note)}</td></tr>`).join(""):`<tr><td colspan="5">No decisions yet. Approve or reject an item in the queue.</td></tr>`;
+}
+function renderChecks(L){
+ const out=[];const byDay={};
+ L.forEach(s=>{const k=s.at[2]+"|"+s.ch;(byDay[k]=byDay[k]||[]).push(s)});
+ const clash=Object.values(byDay).filter(a=>a.length>1);
+ out.push(clash.length?`⚠ ${clash.length} day(s) with two items on the same channel: ${clash.map(a=>a[0].at[2]+" Dec "+a[0].ch).join("; ")}.`:"No two items share a channel on the same day.");
+ const cuts=["TV","YouTube","Instagram"].map(c=>[c,L.some(s=>s.ch===c&&s.status!=="rejected")]);
+ out.push(cuts.every(c=>c[1])?"All three cuts (TV, YouTube, Instagram) are in the plan.":"Missing a cut: "+cuts.filter(c=>!c[1]).map(c=>c[0]).join(", ")+".");
+ const g=L.find(s=>s.ch==="Website and GEO"),firstAd=L.filter(s=>s.ch!=="Website and GEO").sort((a,b)=>dt(a)-dt(b))[0];
+ out.push(g&&firstAd&&dt(g)<dt(firstAd)?"Product page and schema go live before the first ad, so AI and search can find the roll-on.":"⚠ The product page should go live before the first ad.");
+ out.push("Every cut ends with: 'For everyday aches. For injuries, see a doctor.'");
+ const pend=L.filter(s=>(s.status==="proposed"||s.status==="changes")&&dt(s)>new Date()).length;
+ out.push(pend?`${pend} upcoming item(s) still need a team member's OK.`:"Every upcoming item has a decision.");
+ out.push("Publishing is locked on every channel: real brand, no permission.");
+ $("checks").innerHTML=out.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+async function save(s){if(!db)return;try{await db.doc("slots/"+s.id).set(s)}catch(e){}}
+async function addLog(r){log.push(r);renderLog();if(!db)return;try{await db.doc("log/"+r.ts+"-"+Math.random().toString(36).slice(2,6)).set(r)}catch(e){}}
+
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.f){filter=b.dataset.f;render();return}
+ if(b.dataset.go){show("queue");filter="All";render();const el=$("slot-"+b.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(b.dataset.a){
+  const who=$("approver").value;if(!who){$("approver").focus();$("approver").style.outline="3px solid var(--o)";return}
+  const s=slots[b.dataset.id];let note="";
+  if(b.dataset.a==="changes"||b.dataset.a==="rejected"){const art=b.closest(".act");if(!art.querySelector("input")){art.insertAdjacentHTML("beforeend",`<input aria-label="Reason" placeholder="What should change?" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px"><button data-a="${esc(b.dataset.a)}" data-id="${esc(s.id)}" data-confirm="1">Save with note</button>`);art.querySelector("input").focus();return}note=art.querySelector("input").value.trim()}
+  const act={approved:"Approved and scheduled (simulated)",changes:"Asked for changes",rejected:"Rejected",proposed:"Reopened"}[b.dataset.a];
+  Object.assign(s,{status:b.dataset.a,by:who,when:stamp(new Date()),note});
+  render();save(s);addLog({ts:Date.now(),who,act,item:`${s.at[2]} Dec ${fmtT(dt(s))} · ${s.ch} · ${s.cut}`,note});
+ }
+});
+function show(v){view=v;["queue","cal","log"].forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v)})}
+$("t-queue").onclick=()=>show("queue");$("t-cal").onclick=()=>show("cal");$("t-log").onclick=()=>show("log");
+
+const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+const logCSV=()=>["When,Who,Action,Item,Note",...[...log].sort((a,b)=>a.ts-b.ts).map(r=>[stamp(new Date(r.ts)),r.who,r.act,r.item,r.note].map(csvCell).join(","))].join("\n");
+const planCSV=()=>["Date,Time,Channel,Creative or cut,Language,Goal,Why (audit link),Measure,Status,Decided by,Decided at,Note",...list().map(s=>{const d=dt(s);return[`${d.getDate()} Dec 2026`,fmtT(d),s.ch,s.cut,s.lang,s.obj,s.why,s.kpi,state(s)[0],s.by,s.when,s.note].map(csvCell).join(",")})].join("\n");
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);$("copied").textContent=msg}catch(e){$("copied").textContent="Copy was blocked by the browser."}}
+$("copyLog").onclick=()=>copy(logCSV(),"Log copied.");$("copyPlan").onclick=()=>copy(planCSV(),"Schedule copied.");
+
+render();
+
+(async()=>{
+ let dl=null;try{dl=await claude.use("downloads")}catch(e){}
+ if(dl){$("dl").hidden=false;$("dl").onclick=async()=>{try{await dl.save({filename:"Iodex_NoPause_December_release_plan.csv",data:planCSV()+"\n\nApproval log\n"+logCSV()})}catch(e){$("copied").textContent="Download was not saved."}}}
+})();
+(async()=>{
+ try{db=await claude.use("db")}catch(e){}if(!db)return;
+ try{
+  db.collection("slots").onSnapshot(q=>{q.docs.forEach(d=>{const v=d.data();if(v&&v.id&&v.plan==="v2")slots[v.id]={...v}});render()});
+  db.collection("log").onSnapshot(q=>{log=q.docs.map(d=>({...d.data()}));renderLog()});
+ }catch(e){}
+})();
+(async()=>{
+ let sample=null;try{sample=await claude.use("sample")}catch(e){}
+ if(!sample){$("askPanel").innerHTML='<h2>Ask the agent to re-plan</h2><p class="meta">Re-planning runs inside the team’s Claude workspace, so it is switched off on this public copy. Approvals you click here stay in your browser only.</p>';return}
+ $("askBtn").onclick=async()=>{
+  const q=$("ask").value.trim();if(!q)return;$("askBtn").disabled=true;$("askState").textContent="The agent is working on it…";$("ans").textContent="";
+  const plan=list().map(s=>({id:s.id,date:s.at[2],hour:s.at[3],minute:s.at[4],channel:s.ch,cut:s.cut,lang:s.lang,goal:s.obj,why:s.why,kpi:s.kpi,status:s.status}));
+  const prompt=`You are the release-planning agent for a student brand-management project: the launch of the "Iodex No-Pause Roll-On" (Haleon India) in December 2026. Signature line: "सिर दर्द आए, पर दिन न थम जाए" (pain comes, but the day doesn't stop). Creatives: No-Pause Roll-On film (long version about 2 min on YouTube, 10s TV cut, 15s vertical Instagram cut: a young professional with a headache at her desk); a 54s range film (four people, four formats); a 10s gamer reel for Rapid Action Spray; a 6-slide Instagram carousel; a Rapid Action Spray marketplace banner. Ads are never published; you only plan.
+Allowed channels exactly: ${Object.keys(CH).join(", ")}. Dates must be 1-31 December 2026. Keep the safety line on every cut.
+Current plan (JSON): ${JSON.stringify(plan)}
+Team request: ${q}
+Return only JSON: {"summary":"two or three plain sentences on what you changed and why","changes":[{"op":"add"|"update"|"remove","id":"existing id for update/remove","date":n,"hour":n,"minute":n,"channel":"...","cut":"...","lang":"...","goal":"...","why":"...","kpi":"..."}]}. For update give only the fields that change. Make the smallest set of changes that does what was asked.`;
+  try{
+   const r=await sample.json(prompt,{modelTier:"default"});
+   const who=$("approver").value||"Team";let k=0;
+   (r.changes||[]).forEach(c=>{
+    const okCh=c.channel&&CH[c.channel];
+    if(c.op==="remove"&&slots[c.id]){slots[c.id].status="withdrawn";save(slots[c.id]);k++;return}
+    if(c.op==="update"&&slots[c.id]){const s=slots[c.id];const at=[...s.at];if(c.date>=1&&c.date<=31)at[2]=+c.date;if(c.hour>=0&&c.hour<24)at[3]=+c.hour;if(c.minute>=0&&c.minute<60)at[4]=+c.minute;
+     Object.assign(s,{at,ch:okCh?c.channel:s.ch,cut:c.cut||s.cut,lang:c.lang||s.lang,obj:c.goal||s.obj,why:c.why||s.why,kpi:c.kpi||s.kpi,status:"proposed",src:"agent",by:"",when:"",note:""});save(s);k++;return}
+    if(c.op==="add"&&okCh&&c.date>=1&&c.date<=31){const id="a"+Date.now().toString(36)+k;slots[id]={id,plan:"v2",at:[2026,11,+c.date,+c.hour||10,+c.minute||0],ch:c.channel,cut:String(c.cut||"New item"),lang:String(c.lang||""),obj:String(c.goal||""),why:String(c.why||""),kpi:String(c.kpi||""),status:"proposed",src:"agent"};save(slots[id]);k++}
+   });
+   $("ans").textContent=String(r.summary||"");$("askState").textContent=k?`${k} change(s) added to the queue for approval.`:"No changes made.";
+   addLog({ts:Date.now(),who,act:"Asked the agent to re-plan",item:q,note:String(r.summary||"").slice(0,300)});render();
+  }catch(e){$("askState").textContent=e&&e.code==="rate_limited"?"The agent is busy; try again in a minute.":"The agent could not answer this time."}
+  $("askBtn").disabled=false;
+ };
+})();
+}
+</script>
+</body>
+</html>
