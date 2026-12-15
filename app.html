@@ -84,7 +84,7 @@ h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:
     <h1>Try the booking app</h1>
     <p class="lead">Tap through the phone like a real app. It shows the same live moment as the 3D model: 7 PM on a weekday, with 11 desks, 2 focus pods, 1 interview pod and 1 group room free.</p>
     <ol class="steps" id="steps"></ol>
-    <p class="note">Prices: desk ₹50/hr peak, ₹40 before 4 PM. Focus pod ₹90, interview pod ₹120, group room ₹300 per hour. Payments here are a demo; nothing is charged.</p>
+    <p class="note">Prices: desk ₹50/hr peak, ₹40 before 4 PM. Focus pod ₹90, interview pod ₹120, group room ₹300 per hour, plus 18% GST shown in the total. Payments here are a demo; nothing is charged.</p>
   </div>
   <div class="phonebox"><div class="phone" id="phone" aria-live="polite"></div></div>
 </main>
@@ -107,7 +107,8 @@ const STEPS=[['home','Live availability','Information petal'],['book','Pick a zo
   ['issue','Report an issue','Service failure'],['fixed','Sorted in 2 minutes','Service recovery and feedback']];
 const st={screen:'home',zone:0,slot:4,pay:0,issue:0,stars:0};
 const phone=document.getElementById('phone'), stepsEl=document.getElementById('steps');
-const rate=()=>S[st.slot][1]?Z[st.zone].rate:Math.round(Z[st.zone].rate*.8);
+const rate=()=>(st.zone===0&&!S[st.slot][1])?Math.round(Z[0].rate*.8):Z[st.zone].rate;
+const base=()=>rate()*3, gst=()=>Math.round(base()*0.18), tot=()=>base()+gst();
 const qr=()=>{let h='';for(let r=0;r<21;r++)for(let c=0;c<21;c++){const b=[[0,0],[0,14],[14,0]].find(([a,d])=>r>=a&&r<a+7&&c>=d&&c<d+7);let on;
   if(b){const rr=r-b[0],cc=c-b[1];on=rr===0||rr===6||cc===0||cc===6||(rr>=2&&rr<=4&&cc>=2&&cc<=4)}else on=(r*7+c*13+r*c+st.zone)%5<2;
   h+=`<i style="background:${on?'#1B1F1D':'#fff'}"></i>`}return h};
@@ -121,14 +122,14 @@ book:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><
  <div class="chips">${Z.map((z,i)=>`<button class="chip${i===st.zone?' on':''}" data-pickzone="${i}" aria-pressed="${i===st.zone}">${z.short}</button>`).join('')}</div>
  <div style="font-size:13px;font-weight:600;color:#3E4A45">Today · 3-hour slots</div>
  <div class="slots">${S.map(([l,p],i)=>`<button class="slot${i===st.slot?' on':''}" data-slot="${i}" aria-pressed="${i===st.slot}"><b>${l}</b><span>${p?'Peak':'Off-peak'}</span></button>`).join('')}</div>
- <div class="tiny">Off-peak before 4 PM is 20% cheaper. Exam weeks: open 24×7, surcharge capped at 10%.</div>
- <div class="sum"><div><span>${Z[st.zone].name} · ${S[st.slot][0]}</span><span>₹${rate()}/hr</span></div><div class="tot"><span>Total for 3 hours</span><span>₹${rate()*3}</span></div></div>
+ <div class="tiny">Desks are 20% cheaper before 4 PM; pods and rooms have one price all day. Exam weeks: open 24×7, surcharge capped at 10%.</div>
+ <div class="sum"><div><span>${Z[st.zone].name} · ${S[st.slot][0]}</span><span>₹${rate()}/hr</span></div><div><span>3 hours</span><span>₹${base()}</span></div><div><span>GST (18%)</span><span>₹${gst()}</span></div><div class="tot"><span>Total to pay</span><span>₹${tot()}</span></div></div>
  <button class="big amber" style="margin-top:0" data-go="pay">Continue to pay</button></div></div>`,
-pay:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><button class="back" data-go="book">← Back</button><div class="t2">Pay ₹${rate()*3}</div>
+pay:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><button class="back" data-go="book">← Back</button><div class="t2">Pay ₹${tot()}</div>
  <div style="font-size:14px;color:#3E4A45">${Z[st.zone].name} · today ${S[st.slot][0]}</div>
  ${P.map(([n,s],i)=>`<button class="opt${i===st.pay?' on':''}" data-pay="${i}" aria-pressed="${i===st.pay}"><span class="dot"></span><span><b>${n}</b><small>${s}</small></span></button>`).join('')}
  <div class="tiny">Free cancellation up to 1 hour before your slot.</div>
- <button class="big dark" data-go="booked">Pay ₹${rate()*3}</button></div></div>`,
+ <button class="big dark" data-go="booked">Pay ₹${tot()}</button></div></div>`,
 booked:()=>`<div class="booked"><div class="t2" style="color:#F6F4EE;align-self:flex-start">You're booked</div><div class="qr" role="img" aria-label="Check-in QR code">${qr()}</div>
  <div style="font-size:13px;color:#D6E2DC">Scan at the kiosk to check in</div>
  <div class="facts"><div><small>Seat</small><b>${Z[st.zone].seat}</b></div><div><small>Time</small><b>${S[st.slot][0]}</b></div><div><small>Locker</small><b>L-07</b></div><div><small>Wi-Fi</small><b>TTD-Focus</b></div></div>
