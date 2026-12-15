@@ -84,14 +84,14 @@ h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:
     <h1>Try the booking app</h1>
     <p class="lead">Tap through the phone like a real app. It shows the same live moment as the 3D model: 7 PM on a weekday, with 11 desks, 2 focus pods, 1 interview pod and 1 group room free.</p>
     <ol class="steps" id="steps"></ol>
-    <p class="note">Prices: desk ₹60/hr peak, ₹45 before 4 PM. Focus pod ₹90, interview pod ₹120, group room ₹300 per hour. Payments here are a demo; nothing is charged.</p>
+    <p class="note">Prices: desk ₹50/hr peak, ₹40 before 4 PM. Focus pod ₹90, interview pod ₹120, group room ₹300 per hour. Payments here are a demo; nothing is charged.</p>
   </div>
   <div class="phonebox"><div class="phone" id="phone" aria-live="polite"></div></div>
 </main>
 <script>
 {
 const Z=[
-  {name:'Silent Focus Zone',short:'Silent desk',free:11,pct:77,rate:60,seat:'D4'},
+  {name:'Silent Focus Zone',short:'Silent desk',free:11,pct:77,rate: 50,seat:'D4'},
   {name:'Focus Pod',short:'Focus pod',free:2,pct:75,rate:90,seat:'FP-3'},
   {name:'Interview Pod',short:'Interview pod',free:1,pct:75,rate:120,seat:'IP-4'},
   {name:'Group Room',short:'Group room',free:1,pct:67,rate:300,seat:'Room B'}];
@@ -107,7 +107,7 @@ const STEPS=[['home','Live availability','Information petal'],['book','Pick a zo
   ['issue','Report an issue','Service failure'],['fixed','Sorted in 2 minutes','Service recovery and feedback']];
 const st={screen:'home',zone:0,slot:4,pay:0,issue:0,stars:0};
 const phone=document.getElementById('phone'), stepsEl=document.getElementById('steps');
-const rate=()=>S[st.slot][1]?Z[st.zone].rate:Math.round(Z[st.zone].rate*.75);
+const rate=()=>S[st.slot][1]?Z[st.zone].rate:Math.round(Z[st.zone].rate*.8);
 const qr=()=>{let h='';for(let r=0;r<21;r++)for(let c=0;c<21;c++){const b=[[0,0],[0,14],[14,0]].find(([a,d])=>r>=a&&r<a+7&&c>=d&&c<d+7);let on;
   if(b){const rr=r-b[0],cc=c-b[1];on=rr===0||rr===6||cc===0||cc===6||(rr>=2&&rr<=4&&cc>=2&&cc<=4)}else on=(r*7+c*13+r*c+st.zone)%5<2;
   h+=`<i style="background:${on?'#1B1F1D':'#fff'}"></i>`}return h};
@@ -121,7 +121,7 @@ book:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><
  <div class="chips">${Z.map((z,i)=>`<button class="chip${i===st.zone?' on':''}" data-pickzone="${i}" aria-pressed="${i===st.zone}">${z.short}</button>`).join('')}</div>
  <div style="font-size:13px;font-weight:600;color:#3E4A45">Today · 3-hour slots</div>
  <div class="slots">${S.map(([l,p],i)=>`<button class="slot${i===st.slot?' on':''}" data-slot="${i}" aria-pressed="${i===st.slot}"><b>${l}</b><span>${p?'Peak':'Off-peak'}</span></button>`).join('')}</div>
- <div class="tiny">Off-peak before 4 PM is 25% cheaper. Exam weeks: open 24×7, surcharge capped at 20%.</div>
+ <div class="tiny">Off-peak before 4 PM is 20% cheaper. Exam weeks: open 24×7, surcharge capped at 10%.</div>
  <div class="sum"><div><span>${Z[st.zone].name} · ${S[st.slot][0]}</span><span>₹${rate()}/hr</span></div><div class="tot"><span>Total for 3 hours</span><span>₹${rate()*3}</span></div></div>
  <button class="big amber" style="margin-top:0" data-go="pay">Continue to pay</button></div></div>`,
 pay:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><button class="back" data-go="book">← Back</button><div class="t2">Pay ₹${rate()*3}</div>

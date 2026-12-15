@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Third Desk app prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--forest:#1F3A33;--forest2:#2C4A42;--amber:#E0A458;--paper:#F6F4EE;--ink:#1B1F1D;--muted:#3E4A45;--line:#DCDDD6;--mint:#D6E2DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+nav.top{background:var(--forest);color:var(--paper)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk",sans-serif;margin-right:auto}
+.mark{width:32px;height:32px;border-radius:7px;background:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 7px}
+.mark i{display:block;height:3px;border-radius:2px;background:var(--forest)}.mark i:last-child{background:var(--amber)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:var(--mint);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.tabs a:hover{color:#fff}.tabs a[aria-current=page]{background:var(--amber);color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start;padding-block:40px}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;color:var(--forest);margin:0 0 12px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:560px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps button{width:100%;text-align:left;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;background:none;border:1px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.steps button:hover{background:#ECE8DE}
+.steps button[aria-current=step]{background:#fff;border-color:var(--line)}
+.steps .n{width:32px;height:32px;border-radius:50%;background:#E7EEEA;color:var(--forest);font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps [aria-current=step] .n{background:var(--forest);color:var(--paper)}
+.steps b{display:block}.steps small{display:block;color:var(--muted);font-size:14px}
+.note{margin-top:20px;font-size:14px;color:var(--muted)}
+.phone{width:390px;height:844px;border:12px solid var(--ink);border-radius:52px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+.phone button{font:inherit;cursor:pointer}
+.scr{display:flex;flex-direction:column;flex:1;min-height:0}
+.hdr{background:var(--forest);color:var(--paper);padding:36px 22px 22px;display:flex;flex-direction:column;gap:6px}
+.hdr small{font-size:13px;color:var(--mint)}
+.h{font:700 26px/1.1 "Space Grotesk",sans-serif}
+.banner{margin-top:10px;background:var(--amber);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600}
+.body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.zone{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.zone .row{display:flex;justify-content:space-between;font-size:14px}.zone .row span:first-child{font-weight:600}
+.bar{height:6px;background:#E7EEEA;border-radius:3px;overflow:hidden}.bar i{display:block;height:6px}
+.big{margin-top:auto;height:52px;border-radius:12px;border:none;font-weight:700;font-size:15px}
+.dark{background:var(--forest);color:var(--paper)}.amber{background:var(--amber);color:var(--ink)}
+.back{align-self:flex-start;background:none;border:none;padding:8px 0;font-size:14px;color:var(--muted)}
+.t2{font:700 24px/1.1 "Space Grotesk",sans-serif;color:var(--forest)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;font-size:13px;font-weight:600;border:1.5px solid var(--forest);background:#fff;color:var(--forest)}
+.chip.on{background:var(--forest);color:var(--paper)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{padding:10px 4px;border-radius:10px;border:1px solid #C9CFC9;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.slot b{font-size:13px}.slot span{font-size:11px}.slot.on{background:var(--forest);color:var(--paper)}
+.tiny{font-size:12px;color:#55605B}
+.sum{margin-top:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.sum div{display:flex;justify-content:space-between}.sum .tot{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+.opt{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;color:var(--ink)}
+.opt.on{border-color:var(--forest)}.opt.on.soft{background:#E7EEEA}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--forest);flex:none}.on .dot{background:var(--amber)}
+.opt b{display:block;font-size:15px}.opt small{display:block;font-size:12px;color:#55605B}
+.booked{background:var(--forest);color:var(--paper);flex:1;padding:36px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.qr{width:200px;height:200px;background:#fff;border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(21,1fr)}
+.qr i{aspect-ratio:1}
+.facts{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{background:var(--forest2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.facts small{font-size:11px;color:var(--mint)}.facts b{font-size:18px}
+.ghost{width:100%;height:50px;border-radius:12px;border:1.5px solid var(--amber);background:none;color:var(--amber);font-weight:600;font-size:15px;margin-top:auto}
+.tick{width:56px;height:56px;border-radius:50%;background:#E7EEEA;display:flex;align-items:center;justify-content:center}
+.gift{background:#FBF1DF;border-radius:12px;padding:14px;font-size:14px;font-weight:600;color:#4A3B17}
+.stars{display:flex;gap:8px}
+.star{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
+.phone button:focus-visible,.steps button:focus-visible,.tabs a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.phonebox{order:-1;justify-self:center}.steps{display:none}.note{display:none}}
+@media(max-width:430px){.phone{width:100%;height:auto;min-height:760px;border-width:8px;border-radius:36px}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>the third desk</div>
+  <div class="tabs"><a href="index.html">Home</a><a href="app.html" aria-current="page">App prototype</a><a href="model.html">3D model</a></div>
+</div></nav>
+<main class="wrap">
+  <div>
+    <h1>Try the booking app</h1>
+    <p class="lead">Tap through the phone like a real app. It shows the same live moment as the 3D model: 7 PM on a weekday, with 11 desks, 2 focus pods, 1 interview pod and 1 group room free.</p>
+    <ol class="steps" id="steps"></ol>
+    <p class="note">Prices: desk ₹60/hr peak, ₹45 before 4 PM. Focus pod ₹90, interview pod ₹120, group room ₹300 per hour. Payments here are a demo; nothing is charged.</p>
+  </div>
+  <div class="phonebox"><div class="phone" id="phone" aria-live="polite"></div></div>
+</main>
+<script>
+{
+const Z=[
+  {name:'Silent Focus Zone',short:'Silent desk',free:11,pct:77,rate:60,seat:'D4'},
+  {name:'Focus Pod',short:'Focus pod',free:2,pct:75,rate:90,seat:'FP-3'},
+  {name:'Interview Pod',short:'Interview pod',free:1,pct:75,rate:120,seat:'IP-4'},
+  {name:'Group Room',short:'Group room',free:1,pct:67,rate:300,seat:'Room B'}];
+const S=[['7–10 AM',0],['10 AM–1 PM',0],['1–4 PM',0],['4–7 PM',1],['7–10 PM',1],['10 PM–1 AM',1]];
+const P=[['UPI','GPay, PhonePe, Paytm'],['Card','Debit or credit'],['Member credits','Focus Members only']];
+const I=['Wi-Fi not working','Too noisy around me','Someone is in my seat','Something else'];
+const FIX=['Your host switched you to the backup Wi-Fi line and checked the main router.',
+  'Your host reminded the table of the quiet rule and offered you a free pod upgrade.',
+  'Your host moved the other guest and kept your seat warm.',
+  'Your host is on the way to your seat to help.'];
+const STEPS=[['home','Live availability','Information petal'],['book','Pick a zone and slot','Order-taking, peak and off-peak pricing'],
+  ['pay','Pay','Billing and payment petals'],['booked','Booked: QR check-in','Safekeeping: locker and Wi-Fi'],
+  ['issue','Report an issue','Service failure'],['fixed','Sorted in 2 minutes','Service recovery and feedback']];
+const st={screen:'home',zone:0,slot:4,pay:0,issue:0,stars:0};
+const phone=document.getElementById('phone'), stepsEl=document.getElementById('steps');
+const rate=()=>S[st.slot][1]?Z[st.zone].rate:Math.round(Z[st.zone].rate*.75);
+const qr=()=>{let h='';for(let r=0;r<21;r++)for(let c=0;c<21;c++){const b=[[0,0],[0,14],[14,0]].find(([a,d])=>r>=a&&r<a+7&&c>=d&&c<d+7);let on;
+  if(b){const rr=r-b[0],cc=c-b[1];on=rr===0||rr===6||cc===0||cc===6||(rr>=2&&rr<=4&&cc>=2&&cc<=4)}else on=(r*7+c*13+r*c+st.zone)%5<2;
+  h+=`<i style="background:${on?'#1B1F1D':'#fff'}"></i>`}return h};
+const star='<svg width="24" height="24" viewBox="0 0 24 24" stroke="#B5651D" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
+const V={
+home:()=>`<div class="scr"><div class="hdr"><small>Good evening</small><div class="h">Find your focus seat</div><div class="banner">Evening rush: seats usually fill by 7 PM</div></div>
+ <div class="body"><div class="lbl">Live availability · tap to book</div>
+ ${Z.map((z,i)=>`<button class="zone" data-zone="${i}"><span class="row"><span>${z.name}</span><span>${z.free} free</span></span><span class="bar"><i style="width:${z.pct}%;background:${z.free<=1?'#B5651D':'#1F3A33'}"></i></span></button>`).join('')}
+ <button class="big dark" data-go="book">Book a seat</button></div></div>`,
+book:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><button class="back" data-go="home">← Back</button><div class="t2">Book a seat</div>
+ <div class="chips">${Z.map((z,i)=>`<button class="chip${i===st.zone?' on':''}" data-pickzone="${i}" aria-pressed="${i===st.zone}">${z.short}</button>`).join('')}</div>
+ <div style="font-size:13px;font-weight:600;color:#3E4A45">Today · 3-hour slots</div>
+ <div class="slots">${S.map(([l,p],i)=>`<button class="slot${i===st.slot?' on':''}" data-slot="${i}" aria-pressed="${i===st.slot}"><b>${l}</b><span>${p?'Peak':'Off-peak'}</span></button>`).join('')}</div>
+ <div class="tiny">Off-peak before 4 PM is 25% cheaper. Exam weeks: open 24×7, surcharge capped at 20%.</div>
+ <div class="sum"><div><span>${Z[st.zone].name} · ${S[st.slot][0]}</span><span>₹${rate()}/hr</span></div><div class="tot"><span>Total for 3 hours</span><span>₹${rate()*3}</span></div></div>
+ <button class="big amber" style="margin-top:0" data-go="pay">Continue to pay</button></div></div>`,
+pay:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:14px"><button class="back" data-go="book">← Back</button><div class="t2">Pay ₹${rate()*3}</div>
+ <div style="font-size:14px;color:#3E4A45">${Z[st.zone].name} · today ${S[st.slot][0]}</div>
+ ${P.map(([n,s],i)=>`<button class="opt${i===st.pay?' on':''}" data-pay="${i}" aria-pressed="${i===st.pay}"><span class="dot"></span><span><b>${n}</b><small>${s}</small></span></button>`).join('')}
+ <div class="tiny">Free cancellation up to 1 hour before your slot.</div>
+ <button class="big dark" data-go="booked">Pay ₹${rate()*3}</button></div></div>`,
+booked:()=>`<div class="booked"><div class="t2" style="color:#F6F4EE;align-self:flex-start">You're booked</div><div class="qr" role="img" aria-label="Check-in QR code">${qr()}</div>
+ <div style="font-size:13px;color:#D6E2DC">Scan at the kiosk to check in</div>
+ <div class="facts"><div><small>Seat</small><b>${Z[st.zone].seat}</b></div><div><small>Time</small><b>${S[st.slot][0]}</b></div><div><small>Locker</small><b>L-07</b></div><div><small>Wi-Fi</small><b>TTD-Focus</b></div></div>
+ <button class="ghost" data-go="issue">Report an issue</button><button class="big amber" style="width:100%;margin-top:0;height:50px" data-go="home">Done</button></div>`,
+issue:()=>`<div class="scr"><div class="body" style="padding-top:32px;gap:12px"><button class="back" data-go="booked">← Back</button><div class="t2">What went wrong?</div>
+ <div style="font-size:14px;color:#3E4A45">A host is on the floor and sees this instantly.</div>
+ ${I.map((n,i)=>`<button class="opt soft${i===st.issue?' on':''}" data-issue="${i}" aria-pressed="${i===st.issue}"><b>${n}</b></button>`).join('')}
+ <button class="big dark" data-go="fixed">Send to host</button></div></div>`,
+fixed:()=>`<div class="scr"><div class="body" style="padding-top:40px;gap:14px"><div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F3A33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+ <div class="t2" style="font-size:26px">Sorted in under 2 minutes</div><div style="font-size:15px;color:#3E4A45">${FIX[st.issue]}</div>
+ <div class="gift">+1 free hour added to your account, on us.</div><div style="font-size:14px;font-weight:600;margin-top:8px">How did we handle it?</div>
+ <div class="stars">${[1,2,3,4,5].map(n=>`<button class="star" data-star="${n}" aria-label="${n} star${n>1?'s':''}">${star.replace('<svg',`<svg fill="${n<=st.stars?'#E0A458':'none'}"`)}</button>`).join('')}</div>
+ ${st.stars?`<div class="tiny">Thanks! Your ${st.stars}-star rating goes to the shift manager.</div>`:''}
+ <button class="big dark" data-go="home">Back to home</button></div></div>`};
+function draw(){
+  phone.innerHTML=V[st.screen]();
+  stepsEl.innerHTML=STEPS.map(([id,t,s],i)=>`<li><button data-go="${id}"${id===st.screen?' aria-current="step"':''}><span class="n">${i+1}</span><span><b>${t}</b><small>${s}</small></span></button></li>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.zone!==undefined){st.zone=+d.zone;st.screen='book'}
+  else if(d.pickzone!==undefined) st.zone=+d.pickzone;
+  else if(d.slot!==undefined) st.slot=+d.slot;
+  else if(d.pay!==undefined) st.pay=+d.pay;
+  else if(d.issue!==undefined) st.issue=+d.issue;
+  else if(d.star!==undefined) st.stars=+d.star;
+  else if(d.go){ if(d.go==='home') st.stars=0; st.screen=d.go }
+  else return;
+  draw();
+});
+draw();
+}
+</script>
+</body>
+</html>

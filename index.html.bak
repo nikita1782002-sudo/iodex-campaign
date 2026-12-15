@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Third Desk · visual prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--forest:#1F3A33;--amber:#E0A458;--paper:#F6F4EE;--ink:#1B1F1D;--muted:#3E4A45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+header{background:var(--forest);color:var(--paper);padding-block:40px 32px}
+.brand{display:flex;align-items:center;gap:12px;font:700 22px "Space Grotesk",sans-serif}
+.mark{width:40px;height:40px;border-radius:9px;background:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 9px}
+.mark i{display:block;height:4px;border-radius:2px;background:var(--forest)}.mark i:last-child{background:var(--amber)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:24px 0 10px}
+header p{margin:0;max-width:720px;color:#D6E2DC}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none}
+.cta a.primary{background:var(--amber);color:var(--ink)}.cta a.ghost{border:1.5px solid var(--amber);color:var(--amber)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px;margin-top:28px;border-top:1px solid #3E6155;padding-top:20px}
+.spec b{display:block;font:700 30px "Space Grotesk",sans-serif;color:var(--amber)}.spec span{font-size:14px;color:#D6E2DC}
+section{padding-block:40px;border-bottom:1px solid #DCD8CD}
+h2{font:700 28px/1.1 "Space Grotesk",sans-serif;color:var(--forest);margin:0 0 6px}
+section p{margin:0 0 18px;color:var(--muted);max-width:760px}
+figure{margin:0}
+img,video{display:block;width:100%;height:auto;border-radius:10px;background:#E7EEEA}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start}
+.narrow{max-width:420px}
+footer{padding-block:32px;color:var(--muted);font-size:14px}
+nav.top{background:var(--forest);color:var(--paper);border-bottom:1px solid #3E6155}
+nav.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:64px}
+nav.top .brand{margin-right:auto;font-size:19px}nav.top .mark{width:32px;height:32px;border-radius:7px;gap:4px;padding:0 7px}nav.top .mark i{height:3px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:#D6E2DC;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.tabs a:hover{color:#fff}.tabs a[aria-current=page]{background:var(--amber);color:var(--ink)}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:600;color:var(--forest)}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>the third desk</div>
+  <div class="tabs"><a href="index.html" aria-current="page">Home</a><a href="app.html">App prototype</a><a href="model.html">3D model</a></div>
+</div></nav>
+<header>
+  <div class="wrap">
+    <h1 style="margin-top:0">Visual prototype</h1>
+    <p>A bookable study and focus lounge five minutes from campus. Every piece below follows one layout and one set of numbers: the floor plan, the 3D model, the app and the launch material.</p>
+    <div class="cta"><a class="primary" href="app.html">Try the app prototype</a><a class="ghost" href="model.html">Explore the 3D model</a><a class="ghost" href="#video">Watch the promo</a></div>
+    <div class="spec">
+      <div><b>78</b><span>seats, 86 in exam week</span></div>
+      <div><b>48</b><span>silent desks, A1 to F8</span></div>
+      <div><b>8 + 4</b><span>focus pods and interview pods</span></div>
+      <div><b>3 × 6</b><span>group rooms</span></div>
+      <div><b>₹60</b><span>per hour peak, ₹45 before 4 PM</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section><h2>Floor plan</h2><p>One floor of about 2,250 sq ft. The silent zone sits at the back, away from the café and the group rooms, so noise travels away from the focus seats.</p><img src="assets/Main.jpg" alt="Floor plan of The Third Desk with five zones and 78 seats" width="1400" height="920"></section>
+  <section><h2>3D renders</h2><p>Rendered from the interactive 3D model, at 7 PM on a weekday: the same moment the app's live availability shows. Open the model to orbit it and fly between zones.</p><img src="assets/Render3D.jpg" alt="Eight 3D renders of the lounge, inside and out" width="1400" height="1080"></section>
+  <section><h2>Booking app</h2><p>Discover, book, pay and check in within a minute. The app covers the information, order-taking, billing, payment and safekeeping petals of the Service Flower, plus instant service recovery.</p>
+    <div class="pair"><img src="assets/App.jpg" alt="Three app screens: live availability, booking and the QR check-in" width="1400" height="1090"><figure class="narrow"><img src="assets/Prototype.jpg" alt="Home screen of the clickable app prototype" width="390" height="844"></figure></div><a class="more" href="app.html">Tap through the clickable app →</a></section>
+  <section><h2>Brand and physical evidence</h2><p>Logo, storefront signage, zone signs, staff uniform, café packaging and the membership card: every touchpoint uses the same forest green and amber.</p><img src="assets/Brand.jpg" alt="Brand mock-ups: logo, signage, uniform, packaging and membership card" width="1400" height="1090"></section>
+  <section><h2>Customer journey sketch</h2><p>A night before an exam, from seeing a reel to renewing a membership, including a Wi-Fi failure and its recovery.</p><img src="assets/Sketch.jpg" alt="Six-frame hand-drawn storyboard of the customer journey" width="1400" height="780"></section>
+  <section><h2>Launch creatives</h2><p>Poster for campus noticeboards and a post for Instagram, both carrying the launch offer.</p>
+    <div class="pair"><img src="assets/Poster.jpg" alt="Launch poster: Your seat is waiting" width="840" height="1188"><img src="assets/Insta.jpg" alt="Instagram launch post: Exam week just got a desk" width="1080" height="1080"></div></section>
+  <section id="video"><h2>Promo video</h2><p>35 seconds with music: the problem, the space, how it works and the price.</p><video src="assets/promo.mp4" controls playsinline preload="metadata" poster="assets/Render3D.jpg"></video></section>
+</main>
+<footer class="wrap">The Third Desk is a concept for a Services Marketing term-end project. Prices, occupancy and the location are planning figures.</footer>
+</body>
+</html>
