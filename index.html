@@ -37,6 +37,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 .views{pointer-events:auto;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 6px;scrollbar-width:none}
 .views button{scroll-snap-align:start;flex:0 0 auto}
 .hint{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--muted)}
+.tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 32px)}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 18px "Space Grotesk",sans-serif;color:var(--forest)}
 @media(max-width:600px){.title h1{font-size:18px}.title p{display:none}.tools{top:calc(84px + env(safe-area-inset-top,0px))}.hint{display:none}.cap{padding:12px 14px}.cap h2{font-size:17px}}
 </style>
@@ -47,6 +48,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 <canvas id="scene" aria-label="3D model of The Third Desk study lounge"></canvas>
 <div class="title"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>The Third Desk</h1><p>3D model · 78 seats · about 2,250 sq ft</p></div></div>
 <div class="tools">
+  <a href="prototype/index.html" style="display:inline-flex;align-items:center;font:600 14px Inter,sans-serif;border-radius:999px;border:1.5px solid #1F3A33;background:#F6F4EE;color:#1F3A33;min-height:44px;padding:0 16px;text-decoration:none">Gallery</a>
+  <a href="prototype/app.html" style="display:inline-flex;align-items:center;font:600 14px Inter,sans-serif;border-radius:999px;border:1.5px solid #1F3A33;background:#F6F4EE;color:#1F3A33;min-height:44px;padding:0 16px;text-decoration:none">App</a>
   <button id="walls" aria-pressed="false">Walls</button>
   <button id="labels" aria-pressed="true">Labels</button>
   <button id="spin" aria-pressed="false">Turntable</button>
