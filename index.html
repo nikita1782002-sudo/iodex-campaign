@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 <body>
 <div id="loading">Building the model…</div>
 <canvas id="scene" aria-label="3D model of The Third Desk study lounge"></canvas>
-<div class="title"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>The Third Desk</h1><p>3D model · 78 seats · about 2,200 sq ft</p></div></div>
+<div class="title"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>The Third Desk</h1><p>3D model · 78 seats · about 2,250 sq ft</p></div></div>
 <div class="tools">
   <button id="walls" aria-pressed="false">Walls</button>
   <button id="labels" aria-pressed="true">Labels</button>
@@ -63,10 +63,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 {
 const S = 1/54; // plan px to metres
 const VIEWS = [
-  {id:'overview', name:'Overview', pos:[20,13.5,20], tgt:[8.3,0,6.3], t:'Overview', p:'Cutaway of the whole lounge. Silence at the back, talk and coffee at the front, so noise travels away from the focus seats.', c:'Physical evidence budget: about ₹38 lakh of the ₹1 crore'},
+  {id:'overview', name:'Overview', pos:[20,13.5,20], tgt:[8.3,0,6.3], t:'Overview', p:'Cutaway of the whole lounge. Silence at the back, talk and coffee at the front, so noise travels away from the focus seats. Shown at 7 PM on a weekday: the same moment as the app\'s live availability.', c:'Physical evidence budget: about ₹40 lakh of the ₹1 crore'},
   {id:'silent', name:'Silent zone', pos:[5.4,1.75,9.4], tgt:[4.6,0.9,2.5], t:'Silent Focus Zone · 48 desks', p:'Wood desks with privacy dividers, a warm lamp and two sockets at every seat, acoustic panels on the walls. Designed for pleasant, low arousal.', c:'Desks, chairs, lamps and acoustics: about ₹14 lakh'},
   {id:'pods', name:'Focus pods', pos:[17.5,3.2,16.5], tgt:[13.2,0.9,10.3], t:'Private Focus Pods · 8', p:'Single enclosed pods for deep work, bookable by the hour at a premium. Door, lamp, sockets and a coat hook.', c:'8 modular pods: about ₹6 lakh'},
-  {id:'interview', name:'Interview pod', pos:[13.6,2.95,9.7], tgt:[13.6,0.95,6.25], t:'Interview Pods · 4', p:'Soundproof booths with a ring light, neutral backdrop, laptop stand and a wired backup line. The critical encounter for placement season.', c:'4 acoustic booths + ring lights: about ₹7 lakh'},
+  {id:'interview', name:'Interview pod', pos:[13.6,2.95,9.7], tgt:[13.6,0.95,6.25], t:'Interview Pods · 4', p:'Soundproof booths with a ring light, neutral backdrop, laptop stand and a wired backup line. Roof light: amber in session, green free. IP-1 to IP-3 are in use here; IP-4 is free.', c:'4 acoustic booths + ring lights: about ₹7 lakh'},
   {id:'group', name:'Group rooms', pos:[19.8,3.6,1.4], tgt:[13.2,0.9,3.4], t:'Group Rooms · 3 × 6 seats', p:'Glass-walled rooms where talking is allowed, each with a whiteboard and screen. Room C folds out into 8 extra desks in exam week.', c:'Glass partitions, tables, screens: about ₹5 lakh'},
   {id:'cafe', name:'Café', pos:[7.4,1.75,12.1], tgt:[2.2,0.9,9.3], t:'Café & Lounge', p:'Coffee counter, healthy snacks and soft seating for breaks. The hospitality petal, and a second revenue stream.', c:'Café equipment and fit-out: about ₹5 lakh'},
   {id:'entry', name:'Storefront', pos:[4.2,1.7,20.5], tgt:[8.3,1.6,12.6], t:'Storefront & Entrance', p:'Glass shopfront so passers-by see warm light and full desks, the wordmark over double glass doors, then the QR kiosk, host desk and lockers inside.', c:'Reception, kiosk, lockers, signage: about ₹3 lakh'}
@@ -173,6 +173,7 @@ sign.scale.set(0.75, 0.75, 1); sign.position.set(0.06, 2.35, 11.1); sign.rotatio
 // silent zone: 6 rows x 8 desks
 const wood = mat('wood', '#C9A06B'), chairM = mat('chair', '#2C4A42'), divM = mat('divider', '#E9E4D8');
 const lampM = new THREE.MeshStandardMaterial({color:'#FFD9A0', emissive:'#E0A458', emissiveIntensity:0.9});
+const FREE = new Set([2, 7, 13, 18, 22, 27, 31, 36, 40, 45, 47]); // 11 free desks incl. D4, as in the app
 for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) {
   const x = (47 + c * 65) * S, z = (54 + r * 62) * S;
   mbox(x, z, 0.92, 0.55, 0.72, 0.04, wood);
@@ -181,7 +182,7 @@ for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) {
   mbox(x, z + 0.48, 0.44, 0.42, 0.42, 0.06, chairM); mbox(x, z + 0.68, 0.44, 0.05, 0.42, 0.5, chairM);
   cyl(x + 0.3, z - 0.12, 0.012, 0.76, 0.35, mat('lampPole', '#333'));
   ball(x + 0.3, 1.12, z - 0.08, 0.07, lampM);
-  if ((r * 8 + c) % 3 === 0) { person(x, z + 0.5, Math.PI); mbox(x, z, 0.34, 0.24, 0.76, 0.02, mat('laptop', '#B9BEC2')); }
+  if (!FREE.has(r * 8 + c)) { person(x, z + 0.5, Math.PI); mbox(x, z, 0.34, 0.24, 0.76, 0.02, mat('laptop', '#B9BEC2')); }
 }
 // group rooms: glass, tables, chairs, whiteboards
 const glass = new THREE.MeshStandardMaterial({color:'#BFE0E8', transparent:true, opacity:0.28, roughness:0.1, metalness:0.1, depthWrite:false});
@@ -219,10 +220,10 @@ for (let i = 0; i < 4; i++) {
   mbox(cx, 6.22, 0.34, 0.24, 0.78, 0.06, mat('stand', '#9FA8A3'));
   mbox(cx, 6.24, 0.34, 0.22, 0.84, 0.015, mat('laptop', '#B9BEC2'));
   const scr = mbox(cx, 6.13, 0.34, 0.015, 0.85, 0.22, new THREE.MeshStandardMaterial({color:'#2B3A44', emissive:'#3D6B8C', emissiveIntensity:0.5})); scr.rotation.x = -0.25;
-  ball(cx, 2.45, 7.7, 0.06, new THREE.MeshStandardMaterial({color: i === 1 ? '#E0A458' : '#7BC47F', emissive: i === 1 ? '#E0A458' : '#7BC47F', emissiveIntensity:1}));
+  ball(cx, 2.45, 7.7, 0.06, new THREE.MeshStandardMaterial({color: i < 3 ? '#E0A458' : '#7BC47F', emissive: i < 3 ? '#E0A458' : '#7BC47F', emissiveIntensity:1}));
   const torus = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 10, 32), ring); torus.position.set(cx, 1.35, 6.0); scene.add(torus);
   mbox(cx, 6.75, 0.42, 0.42, 0.42, 0.06, mat('chairAmber', '#E0A458'));
-  if (i === 1) person(cx, 6.8, Math.PI);
+  if (i < 3) person(cx, 6.8, Math.PI);
   mbox(cx + 0.45, 420 * S + 0.03, 0.03, 0.03, 0.95, 0.35, handleM);
 }
 // focus pods
@@ -234,11 +235,12 @@ for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) {
   const cx = (x0 + x1) / 2 * S, cz = (z0 + 22) * S;
   mbox(cx, cz, 0.95, 0.45, 0.72, 0.04, wood); ball(cx + 0.3, 1.05, cz, 0.06, lampM);
   mbox(cx, cz + 0.45, 0.42, 0.42, 0.42, 0.06, chairM);
-  if ((row + i) % 3 === 0) person(cx, cz + 0.5, Math.PI);
+  const busy = !(row === 1 && (i === 1 || i === 3));
+  if (busy) person(cx, cz + 0.5, Math.PI);
   const hinge = new THREE.Group(); hinge.position.set((x1 - 4) * S, 0, z1 * S);
   const leaf = new THREE.Mesh(boxG, mat('podDoor', '#3E6155')); leaf.scale.set(1.12, 2.0, 0.04); leaf.position.set(-0.56, 1.0, 0); leaf.castShadow = true;
   const vision = new THREE.Mesh(boxG, glass); vision.scale.set(0.18, 0.9, 0.05); vision.position.set(-0.85, 1.3, 0);
-  hinge.add(leaf, vision); hinge.rotation.y = (row + i) % 3 === 0 ? 0 : 0.35; scene.add(hinge);
+  hinge.add(leaf, vision); hinge.rotation.y = busy ? 0 : 0.35; scene.add(hinge);
 }
 // restrooms + server
 box(330, 440, 560, 530, 0, 2.6, mat('rest', '#BDB8AC'));
